@@ -323,6 +323,8 @@ body.sub .hero .zoom.open{display:flex!important}
 @media print{.hbtn{display:none}}
 </style>
 <style>#p-trip>.row.noprint{display:none}.hero>.htop{position:relative;z-index:20!important}#shMenu{position:absolute;right:0;top:44px;z-index:30;background:#fff!important;opacity:1!important;backdrop-filter:none!important;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column;min-width:210px}.hero #shMenu a,.hero #shMenu button{background:#fff!important;display:block;text-align:left;padding:12px 14px;border:0;background:none;color:#0a4655;font:600 15px system-ui;text-decoration:none;border-radius:10px;cursor:pointer}#shMenu a:active,#shMenu button:active{background:#e6f3f5}</style>
+<style>@media(min-width:700px){.hero>*:not(.htint),.hero>#nowBar{max-width:900px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;width:100%}.hero .wx .top{flex-wrap:wrap}}
+.hero .wx .ck{width:auto;height:auto;border-radius:10px;flex:1}</style>
 </head>
 <body>
 <header class="hero">
@@ -908,7 +910,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  const ICO=(c,day)=>{const k=cat(c),sun='<g class="sn"><circle cx="30" cy="30" r="11" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="3" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="30" y1="10" x2="30" y2="15" transform="rotate(${a} 30 30)"/>`).join('')+'</g><animateTransform attributeName="transform" type="rotate" from="0 30 30" to="360 30 30" dur="30s" repeatCount="indefinite"/></g>',moon='<path d="M40 38A16 16 0 1 1 26 14a13 13 0 0 0 14 24z" fill="#f4eecf"/>',cl='<path d="M20 52a10 10 0 0 1 0-20 14 14 0 0 1 27 3 8.5 8.5 0 0 1-1 17z" fill="#fff"/>',cl2='<path d="M20 52a10 10 0 0 1 0-20 14 14 0 0 1 27 3 8.5 8.5 0 0 1-1 17z" fill="#cfd8de"/>';
   let b='';if(k==='clear')b=day?sun:moon;else if(k==='part')b=(day?'<g transform="translate(-4,-8) scale(.75)">'+sun+'</g>':'<g transform="translate(-2,-6) scale(.8)">'+moon+'</g>')+cl;else if(k==='cloud'||k==='fog')b=cl;else{b=cl2+(k==='storm'?'<path d="M34 46l-6 10h6l-4 9 10-13h-6l4-6z" fill="#ffd54a"><animate attributeName="opacity" values="1;.2;1;1;.3;1" dur="2.2s" repeatCount="indefinite"/></path>':[22,32,42].map((x,i)=>`<line x1="${x}" y1="52" x2="${x-3}" y2="60" stroke="#8fd0ff" stroke-width="3" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1s" begin="${i*.3}s" repeatCount="indefinite"/></line>`).join(''))}
   return `<svg viewBox="0 0 64 64">${b}</svg>`};
- let W=null,sel=0,hi=-1,cmp=false;try{W=JSON.parse(localStorage.getItem('batamNow2')||'null');cmp=localStorage.getItem('wxCmp')!=='0'}catch(e){}
+ let W=null,sel=0,hi=-1,cmp=false;try{W=JSON.parse(localStorage.getItem('batamNow2')||'null');cmp=true}catch(e){}
  const tmz=(tz,sec)=>new Date().toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{})});
  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
  const clock=(id)=>`<svg viewBox="0 0 100 100" id="${id}"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="2.5"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<line x1="50" y1="${i%3?9:7}" x2="50" y2="${i%3?13:15}" stroke="#fff" stroke-width="${i%3?1.5:2.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="h" x1="50" y1="50" x2="50" y2="26" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line class="m" x1="50" y1="50" x2="50" y2="14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line class="s" x1="50" y1="56" x2="50" y2="12" stroke="#ff7a45" stroke-width="1.6"/><circle cx="50" cy="50" r="3" fill="#ff7a45"/></svg>`;
@@ -934,7 +936,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   h+='<div class="pr" id="wxPrRow"></div>';
   const far=W&&W.days&&W.days.some(x=>x._t&&(Date.parse(x._t)-Date.now())>7*864e5);h+=`<div class="fm">${far?'Trip days more than 7 days away are an early outlook and can change · ':''}${W&&W.ts?'Updated '+ago(W.ts)+' · Open-Meteo':''}${W&&W.ts?' · ':''}Tap a day or a bar</div></div></div>`;
   el.innerHTML=h;cv=el.querySelector('canvas');ctx=cv.getContext('2d');paint(show);
-  el.querySelector('#wxTg').onclick=()=>{cmp=!cmp;localStorage.setItem('wxCmp',cmp?'1':'0');build()};
+  el.querySelector('#wxTg').onclick=()=>{cmp=!cmp;build()};
   el.querySelectorAll('.fd').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;build()});
   el.querySelectorAll('.wxh i').forEach(b=>b.onclick=()=>{const p=d.hr[+b.dataset.h];el.querySelectorAll('.wxh i').forEach(x=>x.classList.remove('on'));b.classList.add('on');el.querySelector('#wxHn').textContent=p.t+' · '+p.tp+'°C · '+(WN[p.c]||'')+' · Rain '+p.p+'%'});
   el.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const z=b.dataset.z;b.querySelector('b').textContent=new Date().toLocaleDateString('en-GB',{timeZone:z,weekday:'short',day:'numeric',month:'short'});setTimeout(tick,2200)});
@@ -1099,7 +1101,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v26 · 24 Nov 2026';
+ const V='v28 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1156,7 +1158,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 (function(){const h=document.querySelector('.hero');if(!h)return;const p=h.querySelector(':scope>p');if(p)p.textContent='HARRIS Resort Barelang Batam · 9–13 Dec 2026';const c=[...h.querySelectorAll('.chips .chip')].filter(x=>x.dataset.go);const t=['11 people','3 rooms','Ferry ✓'];c.forEach((x,i)=>x.textContent=t[i]||x.textContent)})();
 
 </script>
-<style>.ck{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #b8c7cc;background:#fff;padding:0;cursor:pointer;font-size:15px;line-height:20px;color:#fff}.ck.on{background:#1f9d55;border-color:#1f9d55}
+<style>.pk{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #b8c7cc;background:#fff;padding:0;cursor:pointer;font-size:15px;line-height:20px;color:#fff}.pk.on{background:#1f9d55;border-color:#1f9d55}
 .fh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.fh h3{margin:0}.fb{font-size:26px;font-weight:800;color:#0a4655;line-height:1}.fb small{display:block;font-size:12px;font-weight:600;color:#5d727a;text-align:right;margin-top:3px}
 .pg{height:8px;background:#e3ecee;border-radius:99px;overflow:hidden;margin:10px 0 2px}.pg i{display:block;height:100%;background:#1f9d55;border-radius:99px;transition:width .5s}.pgt{font-size:12px;color:#1f7a45;font-weight:600;margin-bottom:4px}
 .gh{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0a6577}
@@ -1177,14 +1179,14 @@ renderCosts=function(){_r();
   let h='<div class="card"><div class="fh"><h3>'+esc(f.name)+' <span class="tag c">'+f.room+'</span></h3><div class="fb">'+S(tot)+'<small>'+rpt(tot)+'</small></div></div><div class="pg"><i style="width:'+Math.min(100,paid/tot*100)+'%"></i></div><div class="pgt">'+(paid?'Paid '+S(paid)+' of '+S(tot):'Nothing ticked yet')+'</div>';
   G.forEach(g=>{const rows=ks.filter(k=>g[1].includes(k[0]));if(!rows.length)return;h+='<div class="gh">'+g[0]+'</div>';
    rows.forEach(k=>{const key=f.id+'.'+k[0],e=st[key],b=v[k[0]],nm=k[0]==='rdp'?'Room deposit share':k[0]==='bf'?'Breakfast':k[1];
-    h+='<div class="cr'+(e?' pd':'')+'"><button class="ck'+(e?' on':'')+'" data-k="'+key+'" aria-label="Mark '+esc(nm)+' as paid">'+(e?'✓':'')+'</button><div class="rn">'+esc(nm)+'</div>'+amt(b)+'</div><div class="cd">'+esc(c.det[k[0]]||'')+(e?'<label>Actual IDR <input inputmode="numeric" data-a="'+key+'" placeholder="'+Math.round(b)+'" value="'+(e.a>0?e.a:'')+'"></label>':'')+'</div>'});
+    h+='<div class="cr'+(e?' pd':'')+'"><button class="pk'+(e?' on':'')+'" data-k="'+key+'" aria-label="Mark '+esc(nm)+' as paid">'+(e?'✓':'')+'</button><div class="rn">'+esc(nm)+'</div>'+amt(b)+'</div><div class="cd">'+esc(c.det[k[0]]||'')+(e?'<label>Actual IDR <input inputmode="numeric" data-a="'+key+'" placeholder="'+Math.round(b)+'" value="'+(e.a>0?e.a:'')+'"></label>':'')+'</div>'});
    if(g[1][0]==='room'){const bal=f.id==='A'?v.room/2:v.room;h+='<div class="rs">Bring to the resort on 9 Dec for the room: <b>'+S(bal)+'</b> · '+rpt(bal)+(f.id==='A'?'<br><small>The other half is already in the deposit Abah paid.</small>':'')+'</div>'}});
   if(v.pers)h+='<p class="small" style="margin:10px 0 0"><b>Not in the family total:</b> '+esc(c.det.pers)+' = '+rp(v.pers)+', paid by Muhammad personally.</p>';
   return h+'</div>'}).join('');
  const tot=FAMS.reduce((a,f)=>a+accOf(f.id),0),dp=tot/2;
  $('#dpCard').innerHTML='<div class="card"><h3>Room deposit paid by Abah</h3><ul class="pts"><li>Abah paid 50% up front: <b>'+S(dp)+'</b> ('+rpt(dp)+')</li><li>The other half is paid at check-in</li></ul><table class="dpm"><tbody>'+FAMS.map(f=>{const sh=accOf(f.id)/2;return'<tr><td><b>'+esc(f.name)+'</b></td><td class="r">'+(f.id==='A'?'Abah\'s own share<br><small>'+S(sh)+'</small>':S(sh)+'<br><small>'+rpt(sh)+'</small>')+'</td></tr>'}).join('')+'</tbody></table></div>'};
 const box=document.getElementById('famCosts');
-box.addEventListener('click',e=>{const b=e.target.closest('.ck');if(b){const st=ls.get('cpaid',{});if(st[b.dataset.k])delete st[b.dataset.k];else st[b.dataset.k]={a:0};ls.set('cpaid',st);renderCosts();return}const n=e.target.closest('.rn');if(n)n.parentElement.classList.toggle('op')});
+box.addEventListener('click',e=>{const b=e.target.closest('.pk');if(b){const st=ls.get('cpaid',{});if(st[b.dataset.k])delete st[b.dataset.k];else st[b.dataset.k]={a:0};ls.set('cpaid',st);renderCosts();return}const n=e.target.closest('.rn');if(n)n.parentElement.classList.toggle('op')});
 box.addEventListener('change',e=>{const k=e.target.dataset.a;if(!k)return;const st=ls.get('cpaid',{});if(st[k]){st[k].a=Math.max(0,parseInt(String(e.target.value).replace(/\D/g,''))||0);ls.set('cpaid',st);renderCosts()}});
 renderCosts();
 })();
