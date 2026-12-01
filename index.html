@@ -440,8 +440,6 @@ body.sub .hero .zoom.open{display:flex!important}
   <div class="card"><h3>Packing checklist</h3>
     <div class="row"><div class="f"><label>Whose list?</label><select id="packWho"></select></div></div>
     <div id="packList"></div><p class="small mut" id="packCount"></p></div>
-  <div class="card"><h3>Weather</h3><div id="wxBox"></div>
-    <div class="row noprint"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/search?q=Batam+weather+forecast">Open Batam forecast</a></div></div>
   <div class="card"><h3>Currency converter</h3><ul class="pts"><li>S$ ⇄ IDR at today's rate</li><li>Also on the orange S$ ⇄ Rp button on every page</li></ul><div class="row noprint"><button id="fxOpen">Open converter</button></div></div>
   <div class="card"><h3>Money tips</h3>
     <ul class="pts"><li>Rates differ between money changers: compare 2–3 before changing</li><li>Use authorised money changers (look for the "KUPVA" sign)</li><li>Count notes before leaving the counter</li><li>Keep small notes for tips, parking and snacks</li><li>Ask each place first if cards are accepted</li><li>All S$ amounts in this app are guides only</li></ul></div>
@@ -776,7 +774,7 @@ function ago(ts){const m=Math.round((Date.now()-ts)/6e4);return m<2?'just now':m
 function renderWx(){const days=Math.ceil((T0+7*36e5-Date.now())/864e5);let h='';
  if(WX&&WX.days&&WX.days.length){h=`<ul class="pts"><li>Updated ${ago(WX.ts)}${WX.src?' · '+esc(WX.src):''}</li><li>Forecasts change: it keeps updating automatically</li></ul><table><thead><tr><td>Day</td><td>Weather</td><td class="r">Temp</td><td class="r">Rain</td></tr></thead><tbody>${WX.days.map(d=>`<tr><td><b>${esc(d.d)}</b></td><td>${esc(d.desc||'')}</td><td class="r">${d.lo!=null?d.lo+'–':''}${d.hi!=null?d.hi+'°C':''}</td><td class="r">${d.pop!=null?d.pop+'%':''}</td></tr>`).join('')}</tbody></table>${WX.note?'<p class="small">'+esc(WX.note)+'</p>':''}`}
  else h=`<ul class="pts"><li><b>Forecast not available yet</b></li>${days>0?`<li>The trip starts in ${days} days: forecasts usually cover only the next 7–10 days</li>`:''}<li>It will appear here automatically when it is available</li>${WX&&WX.ts?`<li>Last checked ${ago(WX.ts)}</li>`:''}<li>Rainy season: expect showers in December</li></ul>`;
- $('#wxBox').innerHTML=h}
+ const o=document.getElementById('wxOld');if(o)o.innerHTML=h}
 renderWx();setInterval(renderWx,6e4);
 /* currency converter */
 function fxAge(){return FX.ts?ago(FX.ts):''}
@@ -1101,7 +1099,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v28 · 24 Nov 2026';
+ const V='v29 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
