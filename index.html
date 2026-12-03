@@ -464,6 +464,7 @@ body.sub .hero .zoom.open{display:flex!important}
   <div class="card"><h3>Pictures (tap to enlarge)</h3><div class="imgs" id="allImgs"></div></div>
 </section>
 
+<section class="panel" id="p-grab"><h2>Order from Grab</h2><div id="grabRoot"></div></section>
 <section class="panel" id="p-info"><h2>Info &amp; updates</h2>
   <div id="posts"></div>
   <div class="card hidden" id="admin"><h3>Organiser tools</h3>
@@ -552,7 +553,7 @@ const kg=g=>(g/1000).toFixed(2).replace(/\.?0+$/,'')||'0';
 const qtyLabel=(i,q,o)=>{if(i.u!=='g')return'× '+q;const w=o&&o.w&&o.w[i.id];if(w&&w.length)return kg(q)+' kg weighed'+(w.length>1?' ('+w.map(kg).join(' + ')+')':'');return q+' g'+(o&&o.q&&o.q[i.id]?' (estimate)':'')};
 
 /* ---------- tabs ---------- */
-const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['tools','Trip tools'],['files','Files'],['info','Info']];
+const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['grab','Grab food'],['tools','Trip tools'],['files','Files'],['info','Info']];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function go(t){if(!TABS.some(x=>x[0]===t))t='trip';$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{history.replaceState(null,'','#'+t)}catch(e){}}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);scrollTo(0,0)}};
@@ -822,9 +823,9 @@ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.tar
 <script>
 (()=>{
 const IC={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 4.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',car:'<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><path d="M7 18h.01M17 18h.01"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.6"/>',utensils:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8a2 2 0 0 1-2 2M17 3c-2 2-2.5 5-2.5 8H17v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',phone:'<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 12l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',ship:'<path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M5 14l1-6h12l1 6zM12 8V4h3"/>'};
-IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
+IC.bag='<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',tools:'list',files:'file',info:'info'};
+const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',grab:'bag',tools:'list',files:'file',info:'info'};
 $$('#tabs button').forEach(b=>{b.innerHTML=svg(TI[b.dataset.t])+'<span>'+b.textContent+'</span>'});
 Object.entries(TI).forEach(([t,k])=>{const h=$('#p-'+t+' > h2');if(h)h.innerHTML=`<span class="ic">${svg(k)}</span><span>${h.textContent}</span>`});
 $('.hero h1').insertAdjacentHTML('afterbegin',svg('ship'));
@@ -835,7 +836,7 @@ $('.hero .chips').insertAdjacentHTML('afterbegin',`<span class="chip pulse">${sv
 const di=dd<0?0:Math.min(dd,4),big=dd<0?-dd:dd<=4?dd+1:'✓',lab=dd<0?(-dd===1?'day to go':'days to go'):dd<=4?'of 5 days':'home';
 const title=dd<0?'Then: '+DAYS[0].d+' · '+DAYS[0].t:dd<=4?'Today: '+DAYS[dd].d+' · '+DAYS[dd].t:'Welcome home!';
 const evs=dd>4?'':DAYS[di].e.slice(dd<0?1:0,dd<0?4:3).map(e=>`<li>${esc(e[0])}: ${esc(e[1])}</li>`).join('');
-const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
+const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['grab','bag','Order Grab food'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
 $('#p-trip > h2').insertAdjacentHTML('afterend',`<div id="dash"><div class="quick">${Q.map(q=>`<button class="q" data-go="${q[0]}"><span class="ic">${svg(q[1])}</span>${q[2]}</button>`).join('')}<a class="q" target="_blank" rel="noopener" href="https://wa.me/6282168280212"><span class="ic">${svg('phone')}</span>WhatsApp Devi</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/6285363011991"><span class="ic">${svg('car')}</span>WhatsApp Donny</a></div></div>`);
 $('#dash').onclick=e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='plan')$('#copyPlan').click();else if(t.dataset.go==='fx')openFx();else{go(t.dataset.go);scrollTo({top:0,behavior:'smooth'})}};
 if(dd>=0&&dd<=4)$$('#days .day')[dd]?.classList.add('today');
@@ -868,7 +869,7 @@ const _go=go;go=function(t){_go(t);const nav=$('#tabs'),b=nav.querySelector('but
  $$('.panel.on .card,.panel.on .tile,.panel.on .day,.panel.on .q').forEach((el,i)=>{el.style.setProperty('--d',Math.min(i,10)*45+'ms');el.classList.remove('rv');void el.offsetWidth;el.classList.add('rv')});updateBar()};
 
 /* Malay / English */
-const BM={'Bookings':'Tempahan','Trip plan':'Rancangan perjalanan','Costs by family':'Kos mengikut keluarga','People & rooms':'Orang & bilik','Activities':'Aktiviti','Transport':'Pengangkutan','HARRIS Resort':'Resort HARRIS','Trip tools':'Alat perjalanan','Files':'Fail','Info':'Maklumat','Files & downloads':'Fail & muat turun','Info & updates':'Maklumat & kemas kini','Order seafood':'Pesan makanan laut','Resort':'Resort','Menus & files':'Menu & fail','Prayer times':'Waktu solat','Copy plan':'Salin pelan','Save order':'Simpan pesanan','Copy order':'Salin pesanan','Send by WhatsApp':'Hantar melalui WhatsApp','Send plan by WhatsApp':'Hantar pelan melalui WhatsApp','Send cost summary by WhatsApp':'Hantar ringkasan kos melalui WhatsApp','Text size':'Saiz teks','Easy read':'Mudah baca','Who pays what':'Siapa bayar apa','Packing checklist':'Senarai bawaan','Weather':'Cuaca','Money tips':'Tip wang','Emergency numbers':'Nombor kecemasan','Before you leave':'Sebelum bertolak','Prayer times · Batam':'Waktu solat · Batam','Room deposit paid by Abah':'Deposit bilik dibayar oleh Abah'};
+const BM={'Grab food':'Makanan Grab','Bookings':'Tempahan','Trip plan':'Rancangan perjalanan','Costs by family':'Kos mengikut keluarga','People & rooms':'Orang & bilik','Activities':'Aktiviti','Transport':'Pengangkutan','HARRIS Resort':'Resort HARRIS','Trip tools':'Alat perjalanan','Files':'Fail','Info':'Maklumat','Files & downloads':'Fail & muat turun','Info & updates':'Maklumat & kemas kini','Order seafood':'Pesan makanan laut','Resort':'Resort','Menus & files':'Menu & fail','Prayer times':'Waktu solat','Copy plan':'Salin pelan','Save order':'Simpan pesanan','Copy order':'Salin pesanan','Send by WhatsApp':'Hantar melalui WhatsApp','Send plan by WhatsApp':'Hantar pelan melalui WhatsApp','Send cost summary by WhatsApp':'Hantar ringkasan kos melalui WhatsApp','Text size':'Saiz teks','Easy read':'Mudah baca','Who pays what':'Siapa bayar apa','Packing checklist':'Senarai bawaan','Weather':'Cuaca','Money tips':'Tip wang','Emergency numbers':'Nombor kecemasan','Before you leave':'Sebelum bertolak','Prayer times · Batam':'Waktu solat · Batam','Room deposit paid by Abah':'Deposit bilik dibayar oleh Abah'};
 const BMR=Object.fromEntries(Object.entries(BM).map(([a,b])=>[b,a]));
 function applyLang(bm){const M=bm?BM:BMR;$$('#tabs span,h2 > span:last-child,.q,h3,.card button,.btn,.zoom span,.zoom button').forEach(el=>{const node=[...el.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(!node)return;const k=node.textContent.trim();if(M[k])node.textContent=node.textContent.replace(k,M[k])});
  $('#lang').textContent=bm?'EN':'BM';document.documentElement.lang=bm?'ms':'en';ls.set('bm',bm)}
@@ -1099,7 +1100,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v29 · 24 Nov 2026';
+ const V='v30 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1187,6 +1188,92 @@ const box=document.getElementById('famCosts');
 box.addEventListener('click',e=>{const b=e.target.closest('.pk');if(b){const st=ls.get('cpaid',{});if(st[b.dataset.k])delete st[b.dataset.k];else st[b.dataset.k]={a:0};ls.set('cpaid',st);renderCosts();return}const n=e.target.closest('.rn');if(n)n.parentElement.classList.toggle('op')});
 box.addEventListener('change',e=>{const k=e.target.dataset.a;if(!k)return;const st=ls.get('cpaid',{});if(st[k]){st[k].a=Math.max(0,parseInt(String(e.target.value).replace(/\D/g,''))||0);ls.set('cpaid',st);renderCosts()}});
 renderCosts();
+})();
+</script>
+<style>
+#grabRoot .card{margin-bottom:12px}.gt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.gt label{font-size:13px;color:#5d727a;font-weight:600}
+.gt input,.gt select{font:600 16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;background:#fff}.gt input[type=number]{width:72px}
+.gy{background:#fff4e8;border-left:4px solid #d9541e;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}.gy b{font-size:18px;color:#0a4655}.gy.late{background:#fde8e8;border-color:#c0392b}
+.gc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.gc button{border:1px solid #cfd9db;background:#fff;border-radius:99px;padding:7px 13px;font:600 14px system-ui;cursor:pointer;color:#0a4655}.gc button.on{background:#0a6577;color:#fff;border-color:#0a6577}
+#grabRoot details{border-top:1px solid #e6eef0;padding:6px 0}#grabRoot summary{font-weight:800;cursor:pointer;padding:6px 0;color:#0a4655}
+.gi{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e6eef0}.gi .n{flex:1;min-width:0}.gi .n small{display:block;color:#7a8d94;font-size:12px}.gi .p{text-align:right;font-weight:700;white-space:nowrap}.gi .p small{display:block;font-weight:500;color:#7a8d94;font-size:11px}.gi s{color:#9aa;font-weight:500;font-size:12px;margin-right:4px}
+.gq{display:flex;align-items:center;gap:4px}.gq button{width:30px;height:30px;border-radius:50%;border:1px solid #bfd3d8;background:#fff;font-size:18px;line-height:1;cursor:pointer;color:#0a6577;padding:0}.gq b{min-width:18px;text-align:center}.gq.has button:last-child{background:#0a6577;color:#fff}
+.gs{position:sticky;bottom:8px;padding-right:96px;background:#0a4655;color:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.gs button,.gs a{background:#fff;color:#0a4655;border:0;border-radius:99px;padding:8px 14px;font:700 14px system-ui;cursor:pointer;text-decoration:none}.gs .ghost{background:rgba(255,255,255,.2);color:#fff}
+.ga input{font:16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;margin:3px 3px 3px 0;max-width:100%}
+</style>
+<script>
+(function(){
+const K=x=>x*1000;
+const SU={id:'su',name:'Su Shin Japanese Cuisine · Greenland',tag:'Japanese · Sushi · Ramen · Sashimi',rate:'4.9',mins:54,fee:3000,note:'Grab showed 54 min and 21 km when the menu was saved. Opening hours showed "Closed" at that moment, so check hours on Grab.',
+cats:[
+['Sushi rolls',[['Mini Sushi Cake 15cm',235,'30 pcs. Toppers and candles not included'],['Norimaki Set A',140,'Best seller · for 13 persons'],['Norimaki Set B',180,'Best seller · for 13 persons'],['Lava Roll',55],['Inari Roll',42],['Tuna Maki',35],['Baked Salmon Maki',20,'',36],['Kappa Maki',22,'Cucumber'],['Salmon Maki',40,'6 pcs'],['Kani Maki',28,'Crabstick'],['Salmon Skin Maki',40,'6 pcs'],['Tamago Maki',25,'6 pcs'],['Kani Mentai Roll',45,'10 pcs · kids love it'],['Fried Salmon Roll',60,'6 pcs'],['Crunch Roll',50,'10 pcs'],['Tuna Roll',45,'10 pcs'],['Chicken Dynamite Roll',45,'10 pcs'],['Chicken Mentai Roll',55],['Spicy Chicken Mentai Roll',55,'10 pcs · spicy'],['Salmon Mentai Roll',82,'8 pcs'],['Spicy Salmon Mentai Roll',82,'Spicy']]],
+['Ramen',[['Spicy Chicken Paitan Ramen',60,'Spicy'],['Chicken Paitan Ramen',60],['Miso Ramen',50],['Spicy Miso Ramen',50,'Spicy'],["Su'Shin Special Ramen",50,'Spicy · green chili coconut-milk broth'],['Tantanmen',60],['Spicy Tantanmen',60,'Spicy']]],
+['Donburi',[['Chicken Black Pepper Don',50],['Chicken Teriyaki Don',50],['Chicken Nanban with Tartar',55],['Beef Black Pepper Don',60],['Beef Yakiniku Don',60]]],
+['Nigiri (2 pcs)',[['Salmon Nigiri',28],['Salmon Aburi Nigiri',28],['Salmon Mentai Nigiri',32],['Nugget Nigiri',22],['Nugget Mentai Nigiri',25],['Tamago Nigiri',20],['Tamago Mentai Nigiri',22],['Kani Nigiri',22],['Kani Mentai Nigiri',25]]],
+['Gunkan (2 pcs)',[['Gunkan Tobiko',32],['Gunkan Chuka Idako',36],['Gunkan Chuka Wakame',28],['Gunkan Tuna',32],['Gunkan Tuna Mentai',35],['Gunkan Salmon Mentai',20,'',35],['Gunkan Spicy Salmon Mentai',35],['Gunkan Kani Mayo',26]]],
+['Inari (2 pcs)',[['Inari Chuka Idako',42],['Inari Chuka Wakame',38],['Inari Tobiko',40],['Inari Ori',28],['Inari Kani Mayo',35],['Inari Tuna',38],['Inari Tuna Mentai',40],['Inari Salmon Mentai',40],['Inari Spicy Salmon Mentai',40]]],
+['Salad',[['Kani Salad',40],['Chicken Karaage Salad',50],['Salmon Salad',58]]],
+['Sashimi',[['Salmon Sashimi',65,'4 pcs · eat within 1 hour'],['Salmon Belly Sashimi',68,'4 pcs · eat within 1 hour']]],
+['Appetizers & snacks',[['Miso Soup',16],['Edamame',22],['Chuka Idako Snack',58],['Chuka Wakame Snack',40],['Salmon Head Teriyaki',65],['Gyoza',40],['Beef Enoki',42],['Fried Salmon Skin',42],['Chicken Nanban Snack',45],['Chicken Karaage Snack',32],['Crispy Fried Salmon Fin',40],['Fried Crispy Chicken Skin',35]]],
+['Rice & noodles',[['Yakisoba',50],['Original Chahan Fried Rice',58,'With chicken katsu'],['Spicy Chahan Fried Rice',65,'With chicken katsu'],['Japanese Chicken Curry',65],['Mentai Rice',60,'Salmon or chicken'],['White Rice',8]]],
+['Drinks',[['Hojicha Latte',50],['Chocolate',50],['Matcha Latte',50],['Iced Lychee Tea',32],['Iced Tea',14],['Iced Yuzu Squash',32],['Iced Lime with Plum',25],['Iced Lemon Tea',22],['Premium Alkaline Water',15],['Pocari Sweet',16],['Sprite',20],['Coca-Cola',20],['Iced Lemon with Plum',28]]]
+]};
+SU.cats.forEach(c=>c[1]=c[1].map(i=>({n:i[0],p:K(i[1]),d:i[2]||'',w:i[3]?K(i[3]):0})));
+const st=()=>ls.get('grab',{eat:'19:00',buf:15,sel:'su',mins:{},cart:{},who:'',open:{}});
+let S=st();const save=()=>ls.set('grab',S);
+const cust=()=>ls.get('grabCustom',[]);
+const rests=()=>[SU].concat(cust());
+const root=document.getElementById('grabRoot');
+const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const toM=t=>{const a=(t||'19:00').split(':');return (+a[0])*60+(+a[1]||0)};
+const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
+function render(){
+ const R=rests();let r=R.find(x=>x.id===S.sel)||R[0];S.sel=r.id;
+ const mins=S.mins[r.id]||r.mins,buf=+S.buf,eat=toM(S.eat),orderBy=eat-mins-buf;
+ const now=new Date(Date.now()+7*36e5),nowM=now.getUTCHours()*60+now.getUTCMinutes(),ds=now.toISOString().slice(0,10),inTrip=ds>='2026-12-09'&&ds<='2026-12-13';
+ let live='';
+ if(inTrip){const left=orderBy-nowM;live=left>=0?`<br>Right now (Batam ${hm(nowM)}): order within <b>${left} min</b>`:`<br>Too late for ${hm(eat)} · order now and it arrives about <b>${hm(nowM+mins+buf)}</b>`}
+ const late=inTrip&&orderBy<nowM;
+ let h=`<div class="card"><h3>When should we order?</h3><div class="gt"><label>Want to eat at</label><input type="time" id="gEat" value="${S.eat}"></div>
+ <div class="gc"><button data-eat="12:30">Lunch 12:30</button><button data-eat="15:30">Snack 3:30pm</button><button data-eat="19:00">Dinner 7:00pm</button></div>
+ <div class="gt"><label>Grab says</label><input type="number" id="gMin" value="${mins}" min="5" max="180"><label>min</label><label>+ buffer</label><select id="gBuf">${[0,10,15,20,30].map(b=>`<option${b===buf?' selected':''} value="${b}">${b} min</option>`).join('')}</select></div>
+ <div class="gy${late?' late':''}">Order by <b>${hm(orderBy)}</b> (Batam time) to eat at ${hm(eat)}${live}</div>
+ <ul class="pts" style="margin-top:8px"><li>Time is Grab's own estimate, so change it to what the Grab app shows</li><li>Meal times and rain make deliveries slower: keep the buffer</li><li>Batam time is 1 hour behind Singapore</li></ul></div>`;
+ h+=`<div class="gc">${R.map(x=>`<button data-r="${x.id}" class="${x.id===r.id?'on':''}">${e2(x.name.split(' · ')[0])}</button>`).join('')}</div>`;
+ const cart=S.cart[r.id]||{};
+ let tot=0,cnt=0;const lines=[];
+ h+=`<div class="card"><h3>${e2(r.name)}</h3><p class="small">${e2(r.tag||'')}${r.rate?' · ★ '+r.rate:''} · fee ${money(r.fee||0)}<br>${e2(r.note||'')}<br><b>Halal status is not shown, so check it on Grab before ordering.</b></p>
+ <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="${e2(r.link||'https://food.grab.com/id/en/')}">Open GrabFood</a></div>
+ <div class="ga" style="margin-top:8px"><input id="gWho" placeholder="Order for (e.g. Samirah's family)" value="${e2(S.who||'')}"></div>`;
+ r.cats.forEach(c=>{h+=`<details data-c="${e2(r.id+c[0])}"${S.open[r.id+c[0]]?' open':''}><summary>${e2(c[0])}</summary>`;
+  c[1].forEach((it,ix)=>{const k=c[0]+'|'+ix,q=cart[k]||0;if(q){tot+=q*it.p;cnt+=q;lines.push(q+' × '+it.n+' ('+Math.round(q*it.p/1000)+'k)')}
+   h+=`<div class="gi"><div class="n">${e2(it.n)}${it.d?`<small>${e2(it.d)}</small>`:''}</div><div class="p">${it.w?`<s>${Math.round(it.w/1000)}k</s>`:''}${Math.round(it.p/1000)}k<small>S$${(it.p/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(k)}" data-d="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(k)}" data-d="1" aria-label="Add">+</button></div></div>`});
+  h+='</details>'});
+ if(r.id!=='su')h+=`<details data-c="${r.id}add"${S.open[r.id+'add']?' open':''}><summary>＋ Add an item</summary><div class="ga"><input id="gIn" placeholder="Item name"><input id="gIp" inputmode="numeric" placeholder="Price IDR"><button class="btn" id="gIa">Add</button></div></details>`;
+ h+=`<div class="gs"><div>${cnt?`<b>${cnt} item${cnt>1?'s':''}</b> · ${money(tot)}<br><small>+ order fee ${money(r.fee||0)} = ${money(tot+(r.fee||0))}</small>`:'Nothing added yet'}</div><div><button id="gCp"${cnt?'':' disabled'}>Copy order</button> <button class="ghost" id="gRs"${cnt?'':' disabled'}>Reset</button></div></div>
+ <p class="small mut" id="gMsg"></p><ul class="pts"><li>Grab cannot receive this list: one person orders in the Grab app</li><li>Copy order, then paste into WhatsApp so everyone can check</li><li>Grab may add small service fees, so the final total can differ</li></ul></div>`;
+ h+=`<div class="card"><details data-c="newr"${S.open.newr?' open':''}><summary>＋ Add another restaurant</summary><div class="ga"><input id="nrN" placeholder="Restaurant name"><input id="nrM" inputmode="numeric" placeholder="Grab minutes"><input id="nrL" placeholder="Grab link (optional)"><button class="btn" id="nrA">Add</button></div><p class="small">Items are added one by one in the new restaurant. Saved on this phone only.</p></details></div>`;
+ const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);
+ root._lines=lines;root._tot=tot;root._r=r}
+root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;save()}},true);
+root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=root._r;
+ if(t.dataset.eat){S.eat=t.dataset.eat;save();render();return}
+ if(t.dataset.r){S.sel=t.dataset.r;save();render();return}
+ if(t.dataset.q){const c=S.cart[r.id]=S.cart[r.id]||{};c[t.dataset.q]=Math.max(0,(c[t.dataset.q]||0)+(+t.dataset.d));if(!c[t.dataset.q])delete c[t.dataset.q];save();render();return}
+ if(t.id==='gRs'){S.cart[r.id]={};save();render();return}
+ if(t.id==='gCp'){const x=r.name+'\n'+(S.who?'For: '+S.who+'\n':'')+root._lines.join('\n')+'\nTotal about '+money(root._tot+(r.fee||0))+' (incl. order fee)';
+  const done=()=>{const m=document.getElementById('gMsg');if(m)m.textContent='Copied ✓ Paste it into WhatsApp'};
+  (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(done,()=>{window.prompt('Copy this order:',x)});return}
+ if(t.id==='gIa'){const n=document.getElementById('gIn').value.trim(),p=parseInt(document.getElementById('gIp').value.replace(/\D/g,''))||0;if(!n||!p)return;
+  const cu=cust(),c=cu.find(x=>x.id===r.id);if(c){let g=c.cats.find(z=>z[0]==='Items');if(!g){g=['Items',[]];c.cats.push(g)}g[1].push({n,p,d:'',w:0});ls.set('grabCustom',cu);S.open[r.id+'Items']=true}save();render();return}
+ if(t.id==='nrA'){const n=document.getElementById('nrN').value.trim();if(!n)return;const cu=cust();cu.push({id:'c'+Date.now(),name:n,tag:'Added by you',mins:parseInt(document.getElementById('nrM').value)||45,fee:0,link:document.getElementById('nrL').value.trim(),note:'Add items below. Use the time the Grab app shows.',cats:[['Items',[]]]});ls.set('grabCustom',cu);S.sel=cu[cu.length-1].id;S.open[S.sel+'Items']=true;save();render()}});
+root.addEventListener('change',e=>{const t=e.target,r=root._r;
+ if(t.id==='gEat'){S.eat=t.value||'19:00';save();render()}
+ if(t.id==='gMin'){S.mins[r.id]=Math.max(5,parseInt(t.value)||r.mins);save();render()}
+ if(t.id==='gBuf'){S.buf=+t.value;save();render()}
+ if(t.id==='gWho'){S.who=t.value;save()}});
+render();setInterval(()=>{if(!root.contains(document.activeElement))render()},60000);
 })();
 </script>
 </body>
