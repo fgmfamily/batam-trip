@@ -466,7 +466,6 @@ body.sub .hero .zoom.open{display:flex!important}
   <div class="card"><h3>Pictures (tap to enlarge)</h3><div class="imgs" id="allImgs"></div></div>
 </section>
 
-<section class="panel" id="p-grab"><h2>Order from Grab</h2><div id="grabRoot"></div></section>
 <section class="panel" id="p-citra"><h2>Citra Kebun Resto</h2><div id="citraRoot"></div></section>
 <section class="panel" id="p-info"><h2>Info &amp; updates</h2>
   <div id="posts"></div>
@@ -562,7 +561,7 @@ const kg=g=>(g/1000).toFixed(2).replace(/\.?0+$/,'')||'0';
 const qtyLabel=(i,q,o)=>{if(i.u!=='g')return'× '+q;const w=o&&o.w&&o.w[i.id];if(w&&w.length)return kg(q)+' kg weighed'+(w.length>1?' ('+w.map(kg).join(' + ')+')':'');return q+' g'+(o&&o.q&&o.q[i.id]?' (estimate)':'')};
 
 /* ---------- tabs ---------- */
-const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['grab','Grab food'],['citra','Citra Kebun'],['tools','Trip tools'],['files','Files'],['info','Info']];
+const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['citra','Citra Kebun'],['tools','Trip tools'],['files','Files'],['info','Info']];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function go(t){if(!TABS.some(x=>x[0]===t))t='trip';$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{history.replaceState(null,'','#'+t)}catch(e){}}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);scrollTo(0,0)}};
@@ -578,7 +577,7 @@ $('#trTot').innerHTML=rp(TRANS.reduce((s,t)=>s+t[3],0))}
 let PLANS=[];
 function planOf(fid){let best=null;[ls.get('plan',{})[fid],...PLANS.map(d=>d&&d.plans&&d.plans[fid])].filter(Boolean).forEach(x=>{if(!best||(x.ts||0)>(best.ts||0))best=x});return JSON.parse(JSON.stringify(best||DEFAULT[fid]))}
 async function savePlan(fid,pl){pl.ts=Date.now();const loc=ls.get('plan',{});loc[fid]=pl;ls.set('plan',loc);
- let m='Saved on this device only.';if(DB&&UID){try{await DB.doc('plans/'+UID).set({plans:loc,ts:Date.now()});m='Saved for everyone.'}catch(e){m='Saved on this device. The shared copy refused it (your access may be view-only).'}}
+ let m='Saved on this device only.';if(DB&&UID){try{await DB.doc('plans/'+UID).set(cloudDoc());m='Saved for everyone.'}catch(e){m='Saved on this device. The shared copy refused it (your access may be view-only).'}}
  $('#planMsg').textContent=m;renderPlan();renderBreakfast();renderCosts()}
 function renderBreakfast(){$('#bfBody').innerHTML=FAMS.map(f=>{if(!f.bf)return`<tr><td>${f.room} (${esc(f.name)})</td><td colspan="3" class="b" style="color:var(--ok)">Breakfast included</td></tr>`;const pl=planOf(f.id),g=pl.bfG??f.bf,d=pl.bfD??4;return`<tr><td>${f.room} (${esc(f.name)})</td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfG" value="${g}"></td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfD" value="${d}"></td><td class="r b">${rp(140000*g*d)}</td></tr>`}).join('')}
 $('#bfBody').onchange=e=>{const i=e.target.dataset;if(!i.bf)return;const pl=planOf(i.bf);pl[i.k]=Math.max(0,+e.target.value||0);savePlan(i.bf,pl)};
@@ -716,7 +715,7 @@ go(location.hash.slice(1));refresh();
  renderInfo();renderAll();
  DB.collection('site').onSnapshot(s=>{const r=rowsOf(s),c=r.find(x=>x.type==='config');if(c)CFG={taxPct:c.taxPct??10,svcPct:c.svcPct??0,custom:c.custom||[]};if(c&&c.fx&&c.fx.rate)FX=c.fx;{const af=r.find(x=>x.type==='fx');if(af&&af.rate&&af.ts>(FX.ts||0))FX={rate:af.rate,date:af.date,ts:af.ts,src:af.src};WX=r.find(x=>x.type==='weather')||null}POSTS=r.filter(x=>x.type==='post').sort((a,b)=>b.ts-a.ts);refresh()},()=>{});
  DB.collection('orders').onSnapshot(s=>{ALL=rowsOf(s);renderAll();renderCosts()},()=>{});
- DB.collection('plans').onSnapshot(s=>{PLANS=rowsOf(s);renderPlan();renderBreakfast();renderCosts()},()=>{});
+ DB.collection('plans').onSnapshot(s=>{PLANS=rowsOf(s);try{window.__rePicks&&__rePicks()}catch(e){}renderPlan();renderBreakfast();renderCosts()},()=>{});
 }catch(e){}})();
 </script>
 <script>
@@ -834,7 +833,7 @@ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.tar
 const IC={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 4.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',car:'<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><path d="M7 18h.01M17 18h.01"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.6"/>',utensils:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8a2 2 0 0 1-2 2M17 3c-2 2-2.5 5-2.5 8H17v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',phone:'<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 12l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',ship:'<path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M5 14l1-6h12l1 6zM12 8V4h3"/>'};
 IC.leaf='<path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>';IC.bag='<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',grab:'bag',citra:'leaf',tools:'list',files:'file',info:'info'};
+const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',citra:'leaf',tools:'list',files:'file',info:'info'};
 $$('#tabs button').forEach(b=>{b.innerHTML=svg(TI[b.dataset.t])+'<span>'+b.textContent+'</span>'});
 Object.entries(TI).forEach(([t,k])=>{const h=$('#p-'+t+' > h2');if(h)h.innerHTML=`<span class="ic">${svg(k)}</span><span>${h.textContent}</span>`});
 $('.hero h1').insertAdjacentHTML('afterbegin',svg('ship'));
@@ -845,7 +844,7 @@ $('.hero .chips').insertAdjacentHTML('afterbegin',`<span class="chip pulse">${sv
 const di=dd<0?0:Math.min(dd,4),big=dd<0?-dd:dd<=4?dd+1:'✓',lab=dd<0?(-dd===1?'day to go':'days to go'):dd<=4?'of 5 days':'home';
 const title=dd<0?'Then: '+DAYS[0].d+' · '+DAYS[0].t:dd<=4?'Today: '+DAYS[dd].d+' · '+DAYS[dd].t:'Welcome home!';
 const evs=dd>4?'':DAYS[di].e.slice(dd<0?1:0,dd<0?4:3).map(e=>`<li>${esc(e[0])}: ${esc(e[1])}</li>`).join('');
-const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['grab','bag','Order Grab food'],['citra','leaf','Citra Kebun menu'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
+const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['citra','leaf','Citra Kebun menu'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
 $('#p-trip > h2').insertAdjacentHTML('afterend',`<div id="dash"><div class="quick">${Q.map(q=>`<button class="q" data-go="${q[0]}"><span class="ic">${svg(q[1])}</span>${q[2]}</button>`).join('')}<a class="q" target="_blank" rel="noopener" href="https://wa.me/6282168280212"><span class="ic">${svg('phone')}</span>WhatsApp Devi</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/6285363011991"><span class="ic">${svg('car')}</span>WhatsApp Donny</a></div></div>`);
 $('#dash').onclick=e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='plan')$('#copyPlan').click();else if(t.dataset.go==='fx')openFx();else{go(t.dataset.go);scrollTo({top:0,behavior:'smooth'})}};
 if(dd>=0&&dd<=4)$$('#days .day')[dd]?.classList.add('today');
@@ -1109,7 +1108,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v36 · 24 Nov 2026';
+ const V='v38 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1180,9 +1179,18 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 const _r=renderCosts;
 const M=n=>n>=1e6?(Math.round(n/1e4)/100)+'m':Math.round(n/1e3)+'k',S=n=>'S$'+Math.round(n/FX.rate).toLocaleString('en-US'),amt=n=>'<div class="am">'+S(n)+'<span>'+M(n)+'</span></div>';
 const G=[['Pay Abah',['rdp']],['Pay at the resort on 9 Dec · room',['room']],['Already booked',['ferry','drv']],['On the spot / at check-out',['bf','act','cafe','food']]];
+let busy=false,okMsg='';
+window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
+function allPaid(){const out={};[ls.get('cpaid',{}),...PLANS.map(d=>d&&d.paid)].forEach(m=>{if(!m)return;for(const k in m){const e=m[k];if(e&&(!out[k]||(e.t||0)>(out[k].t||0)))out[k]=e}});return out}
+function syncPaid(){const m=allPaid(),j=JSON.stringify(m);ls.set('cpaid',m);
+ if(DB&&UID&&!busy&&j!==ls.get('cpaidPushed','')){busy=true;
+  DB.doc('plans/'+UID).set(cloudDoc()).then(()=>{ls.set('cpaidPushed',j);okMsg='Ticks saved for the whole family.'}).catch(()=>{okMsg='Saved on this phone. Will share when the signal is back.'}).finally(()=>{busy=false;const e=document.getElementById('pdMsg');if(e)e.textContent=okMsg})}
+ else if(DB&&UID&&j===ls.get('cpaidPushed',''))okMsg='Ticks saved for the whole family.';
+ else if(!okMsg)okMsg='Ticks are saved on this phone.'}
 renderCosts=function(){_r();
- const st=ls.get('cpaid',{});
- $('#famCosts').innerHTML=FAMS.map(f=>{const c=costs(f.id),v=c.v,ks=CATS.filter(k=>k[0]!=='pers'&&(v[k[0]]>0||k[0]==='food')),tot=ks.reduce((a,k)=>a+v[k[0]],0);
+ syncPaid();
+ const st=Object.fromEntries(Object.entries(ls.get('cpaid',{})).filter(([k,e])=>e&&!e.x));
+ $('#famCosts').innerHTML='<p class="small" id="pdMsg" style="margin:0 0 8px;color:#1f7a45">'+okMsg+'</p>'+FAMS.map(f=>{const c=costs(f.id),v=c.v,ks=CATS.filter(k=>k[0]!=='pers'&&(v[k[0]]>0||k[0]==='food')),tot=ks.reduce((a,k)=>a+v[k[0]],0);
   let paid=0;ks.forEach(k=>{const e=st[f.id+'.'+k[0]];if(e)paid+=e.a>0?e.a:v[k[0]]});
   let h='<div class="card"><div class="fh"><h3>'+esc(f.name)+' <span class="tag c">'+f.room+'</span></h3><div class="fb">'+S(tot)+'<small>'+rpt(tot)+'</small></div></div><div class="pg"><i style="width:'+Math.min(100,paid/tot*100)+'%"></i></div><div class="pgt">'+(paid?'Paid '+S(paid)+' of '+S(tot):'Nothing ticked yet')+'</div>';
   G.forEach(g=>{const rows=ks.filter(k=>g[1].includes(k[0]));if(!rows.length)return;h+='<div class="gh">'+g[0]+'</div>';
@@ -1194,8 +1202,8 @@ renderCosts=function(){_r();
  const tot=FAMS.reduce((a,f)=>a+accOf(f.id),0),dp=tot/2;
  $('#dpCard').innerHTML='<div class="card"><h3>Room deposit paid by Abah</h3><ul class="pts"><li>Abah paid 50% up front: <b>'+S(dp)+'</b> ('+rpt(dp)+')</li><li>The other half is paid at check-in</li></ul><table class="dpm"><tbody>'+FAMS.map(f=>{const sh=accOf(f.id)/2;return'<tr><td><b>'+esc(f.name)+'</b></td><td class="r">'+(f.id==='A'?'Abah\'s own share<br><small>'+S(sh)+'</small>':S(sh)+'<br><small>'+rpt(sh)+'</small>')+'</td></tr>'}).join('')+'</tbody></table></div>'};
 const box=document.getElementById('famCosts');
-box.addEventListener('click',e=>{const b=e.target.closest('.pk');if(b){const st=ls.get('cpaid',{});if(st[b.dataset.k])delete st[b.dataset.k];else st[b.dataset.k]={a:0};ls.set('cpaid',st);renderCosts();return}const n=e.target.closest('.rn');if(n)n.parentElement.classList.toggle('op')});
-box.addEventListener('change',e=>{const k=e.target.dataset.a;if(!k)return;const st=ls.get('cpaid',{});if(st[k]){st[k].a=Math.max(0,parseInt(String(e.target.value).replace(/\D/g,''))||0);ls.set('cpaid',st);renderCosts()}});
+box.addEventListener('click',e=>{const b=e.target.closest('.pk');if(b){const st=ls.get('cpaid',{});if(st[b.dataset.k]&&!st[b.dataset.k].x)st[b.dataset.k]={x:1,t:Date.now()};else st[b.dataset.k]={a:0,t:Date.now()};ls.set('cpaid',st);renderCosts();return}const n=e.target.closest('.rn');if(n)n.parentElement.classList.toggle('op')});
+box.addEventListener('change',e=>{const k=e.target.dataset.a;if(!k)return;const st=ls.get('cpaid',{});if(st[k]&&!st[k].x){st[k]={a:Math.max(0,parseInt(String(e.target.value).replace(/\D/g,''))||0),t:Date.now()};ls.set('cpaid',st);renderCosts()}});
 renderCosts();
 })();
 </script>
@@ -1210,81 +1218,6 @@ renderCosts();
 .gs{position:sticky;bottom:8px;padding-right:96px;background:#0a4655;color:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.gs button,.gs a{background:#fff;color:#0a4655;border:0;border-radius:99px;padding:8px 14px;font:700 14px system-ui;cursor:pointer;text-decoration:none}.gs .ghost{background:rgba(255,255,255,.2);color:#fff}
 .ga input{font:16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;margin:3px 3px 3px 0;max-width:100%}
 </style>
-<script>
-(function(){
-const K=x=>x*1000;
-const SU={id:'su',name:'Su Shin Japanese Cuisine · Greenland',tag:'Japanese · Sushi · Ramen · Sashimi',rate:'4.9',mins:54,fee:3000,note:'Grab showed 54 min and 21 km when the menu was saved. Opening hours showed "Closed" at that moment, so check hours on Grab.',
-cats:[
-['Sushi rolls',[['Mini Sushi Cake 15cm',235,'30 pcs. Toppers and candles not included'],['Norimaki Set A',140,'Best seller · for 13 persons'],['Norimaki Set B',180,'Best seller · for 13 persons'],['Lava Roll',55],['Inari Roll',42],['Tuna Maki',35],['Baked Salmon Maki',20,'',36],['Kappa Maki',22,'Cucumber'],['Salmon Maki',40,'6 pcs'],['Kani Maki',28,'Crabstick'],['Salmon Skin Maki',40,'6 pcs'],['Tamago Maki',25,'6 pcs'],['Kani Mentai Roll',45,'10 pcs · kids love it'],['Fried Salmon Roll',60,'6 pcs'],['Crunch Roll',50,'10 pcs'],['Tuna Roll',45,'10 pcs'],['Chicken Dynamite Roll',45,'10 pcs'],['Chicken Mentai Roll',55],['Spicy Chicken Mentai Roll',55,'10 pcs · spicy'],['Salmon Mentai Roll',82,'8 pcs'],['Spicy Salmon Mentai Roll',82,'Spicy']]],
-['Ramen',[['Spicy Chicken Paitan Ramen',60,'Spicy'],['Chicken Paitan Ramen',60],['Miso Ramen',50],['Spicy Miso Ramen',50,'Spicy'],["Su'Shin Special Ramen",50,'Spicy · green chili coconut-milk broth'],['Tantanmen',60],['Spicy Tantanmen',60,'Spicy']]],
-['Donburi',[['Chicken Black Pepper Don',50],['Chicken Teriyaki Don',50],['Chicken Nanban with Tartar',55],['Beef Black Pepper Don',60],['Beef Yakiniku Don',60]]],
-['Nigiri (2 pcs)',[['Salmon Nigiri',28],['Salmon Aburi Nigiri',28],['Salmon Mentai Nigiri',32],['Nugget Nigiri',22],['Nugget Mentai Nigiri',25],['Tamago Nigiri',20],['Tamago Mentai Nigiri',22],['Kani Nigiri',22],['Kani Mentai Nigiri',25]]],
-['Gunkan (2 pcs)',[['Gunkan Tobiko',32],['Gunkan Chuka Idako',36],['Gunkan Chuka Wakame',28],['Gunkan Tuna',32],['Gunkan Tuna Mentai',35],['Gunkan Salmon Mentai',20,'',35],['Gunkan Spicy Salmon Mentai',35],['Gunkan Kani Mayo',26]]],
-['Inari (2 pcs)',[['Inari Chuka Idako',42],['Inari Chuka Wakame',38],['Inari Tobiko',40],['Inari Ori',28],['Inari Kani Mayo',35],['Inari Tuna',38],['Inari Tuna Mentai',40],['Inari Salmon Mentai',40],['Inari Spicy Salmon Mentai',40]]],
-['Salad',[['Kani Salad',40],['Chicken Karaage Salad',50],['Salmon Salad',58]]],
-['Sashimi',[['Salmon Sashimi',65,'4 pcs · eat within 1 hour'],['Salmon Belly Sashimi',68,'4 pcs · eat within 1 hour']]],
-['Appetizers & snacks',[['Miso Soup',16],['Edamame',22],['Chuka Idako Snack',58],['Chuka Wakame Snack',40],['Salmon Head Teriyaki',65],['Gyoza',40],['Beef Enoki',42],['Fried Salmon Skin',42],['Chicken Nanban Snack',45],['Chicken Karaage Snack',32],['Crispy Fried Salmon Fin',40],['Fried Crispy Chicken Skin',35]]],
-['Rice & noodles',[['Yakisoba',50],['Original Chahan Fried Rice',58,'With chicken katsu'],['Spicy Chahan Fried Rice',65,'With chicken katsu'],['Japanese Chicken Curry',65],['Mentai Rice',60,'Salmon or chicken'],['White Rice',8]]],
-['Drinks',[['Hojicha Latte',50],['Chocolate',50],['Matcha Latte',50],['Iced Lychee Tea',32],['Iced Tea',14],['Iced Yuzu Squash',32],['Iced Lime with Plum',25],['Iced Lemon Tea',22],['Premium Alkaline Water',15],['Pocari Sweet',16],['Sprite',20],['Coca-Cola',20],['Iced Lemon with Plum',28]]]
-]};
-SU.cats.forEach(c=>c[1]=c[1].map(i=>({n:i[0],p:K(i[1]),d:i[2]||'',w:i[3]?K(i[3]):0})));
-const st=()=>ls.get('grab',{eat:'19:00',buf:15,sel:'su',mins:{},cart:{},who:'',open:{}});
-let S=st();const save=()=>ls.set('grab',S);
-const cust=()=>ls.get('grabCustom',[]);
-const rests=()=>[SU].concat(cust());
-const root=document.getElementById('grabRoot');
-const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const toM=t=>{const a=(t||'19:00').split(':');return (+a[0])*60+(+a[1]||0)};
-const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
-function render(){
- const R=rests();let r=R.find(x=>x.id===S.sel)||R[0];S.sel=r.id;
- const mins=S.mins[r.id]||r.mins,buf=+S.buf,eat=toM(S.eat),orderBy=eat-mins-buf;
- const now=new Date(Date.now()+7*36e5),nowM=now.getUTCHours()*60+now.getUTCMinutes(),ds=now.toISOString().slice(0,10),inTrip=ds>='2026-12-09'&&ds<='2026-12-13';
- let live='';
- if(inTrip){const left=orderBy-nowM;live=left>=0?`<br>Right now (Batam ${hm(nowM)}): order within <b>${left} min</b>`:`<br>Too late for ${hm(eat)} · order now and it arrives about <b>${hm(nowM+mins+buf)}</b>`}
- const late=inTrip&&orderBy<nowM;
- let h=`<div class="card"><h3>When should we order?</h3><div class="gt"><label>Want to eat at</label><input type="time" id="gEat" value="${S.eat}"></div>
- <div class="gc"><button data-eat="12:30">Lunch 12:30</button><button data-eat="15:30">Snack 3:30pm</button><button data-eat="19:00">Dinner 7:00pm</button></div>
- <div class="gt"><label>Grab says</label><input type="number" id="gMin" value="${mins}" min="5" max="180"><label>min</label><label>+ buffer</label><select id="gBuf">${[0,10,15,20,30].map(b=>`<option${b===buf?' selected':''} value="${b}">${b} min</option>`).join('')}</select></div>
- <div class="gy${late?' late':''}">Order by <b>${hm(orderBy)}</b> (Batam time) to eat at ${hm(eat)}${live}</div>
- <ul class="pts" style="margin-top:8px"><li>Time is Grab's own estimate, so change it to what the Grab app shows</li><li>Meal times and rain make deliveries slower: keep the buffer</li><li>Batam time is 1 hour behind Singapore</li></ul></div>`;
- h+=`<div class="gc">${R.map(x=>`<button data-r="${x.id}" class="${x.id===r.id?'on':''}">${e2(x.name.split(' · ')[0])}</button>`).join('')}</div>`;
- const cart=S.cart[r.id]||{};
- let tot=0,cnt=0;const lines=[];
- h+=`<div class="card"><h3>${e2(r.name)}</h3><p class="small">${e2(r.tag||'')}${r.rate?' · ★ '+r.rate:''} · fee ${money(r.fee||0)}<br>${e2(r.note||'')}<br><b>Halal status is not shown, so check it on Grab before ordering.</b></p>
- <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="${e2(r.link||'https://food.grab.com/id/en/')}">Open GrabFood</a></div>
- <div class="ga" style="margin-top:8px"><input id="gWho" placeholder="Order for (e.g. Samirah's family)" value="${e2(S.who||'')}"></div>`;
- r.cats.forEach(c=>{h+=`<details data-c="${e2(r.id+c[0])}"${S.open[r.id+c[0]]?' open':''}><summary>${e2(c[0])}</summary>`;
-  c[1].forEach((it,ix)=>{const k=c[0]+'|'+ix,q=cart[k]||0;if(q){tot+=q*it.p;cnt+=q;lines.push(q+' × '+it.n+' ('+Math.round(q*it.p/1000)+'k)')}
-   h+=`<div class="gi"><div class="n">${e2(it.n)}${it.d?`<small>${e2(it.d)}</small>`:''}</div><div class="p">${it.w?`<s>${Math.round(it.w/1000)}k</s>`:''}${Math.round(it.p/1000)}k<small>S$${(it.p/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(k)}" data-d="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(k)}" data-d="1" aria-label="Add">+</button></div></div>`});
-  h+='</details>'});
- if(r.id!=='su')h+=`<details data-c="${r.id}add"${S.open[r.id+'add']?' open':''}><summary>＋ Add an item</summary><div class="ga"><input id="gIn" placeholder="Item name"><input id="gIp" inputmode="numeric" placeholder="Price IDR"><button class="btn" id="gIa">Add</button></div></details>`;
- h+=`<div class="gs"><div>${cnt?`<b>${cnt} item${cnt>1?'s':''}</b> · ${money(tot)}<br><small>+ order fee ${money(r.fee||0)} = ${money(tot+(r.fee||0))}</small>`:'Nothing added yet'}</div><div><button id="gCp"${cnt?'':' disabled'}>Copy order</button> <button class="ghost" id="gRs"${cnt?'':' disabled'}>Reset</button></div></div>
- <p class="small mut" id="gMsg"></p><ul class="pts"><li>Grab cannot receive this list: one person orders in the Grab app</li><li>Copy order, then paste into WhatsApp so everyone can check</li><li>Grab may add small service fees, so the final total can differ</li></ul></div>`;
- h+=`<div class="card"><details data-c="newr"${S.open.newr?' open':''}><summary>＋ Add another restaurant</summary><div class="ga"><input id="nrN" placeholder="Restaurant name"><input id="nrM" inputmode="numeric" placeholder="Grab minutes"><input id="nrL" placeholder="Grab link (optional)"><button class="btn" id="nrA">Add</button></div><p class="small">Items are added one by one in the new restaurant. Saved on this phone only.</p></details></div>`;
- const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);
- root._lines=lines;root._tot=tot;root._r=r}
-root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;save()}},true);
-root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const r=root._r;
- if(t.dataset.eat){S.eat=t.dataset.eat;save();render();return}
- if(t.dataset.r){S.sel=t.dataset.r;save();render();return}
- if(t.dataset.q){const c=S.cart[r.id]=S.cart[r.id]||{};c[t.dataset.q]=Math.max(0,(c[t.dataset.q]||0)+(+t.dataset.d));if(!c[t.dataset.q])delete c[t.dataset.q];save();render();return}
- if(t.id==='gRs'){S.cart[r.id]={};save();render();return}
- if(t.id==='gCp'){const x=r.name+'\n'+(S.who?'For: '+S.who+'\n':'')+root._lines.join('\n')+'\nTotal about '+money(root._tot+(r.fee||0))+' (incl. order fee)';
-  const done=()=>{const m=document.getElementById('gMsg');if(m)m.textContent='Copied ✓ Paste it into WhatsApp'};
-  (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(done,()=>{window.prompt('Copy this order:',x)});return}
- if(t.id==='gIa'){const n=document.getElementById('gIn').value.trim(),p=parseInt(document.getElementById('gIp').value.replace(/\D/g,''))||0;if(!n||!p)return;
-  const cu=cust(),c=cu.find(x=>x.id===r.id);if(c){let g=c.cats.find(z=>z[0]==='Items');if(!g){g=['Items',[]];c.cats.push(g)}g[1].push({n,p,d:'',w:0});ls.set('grabCustom',cu);S.open[r.id+'Items']=true}save();render();return}
- if(t.id==='nrA'){const n=document.getElementById('nrN').value.trim();if(!n)return;const cu=cust();cu.push({id:'c'+Date.now(),name:n,tag:'Added by you',mins:parseInt(document.getElementById('nrM').value)||45,fee:0,link:document.getElementById('nrL').value.trim(),note:'Add items below. Use the time the Grab app shows.',cats:[['Items',[]]]});ls.set('grabCustom',cu);S.sel=cu[cu.length-1].id;S.open[S.sel+'Items']=true;save();render()}});
-root.addEventListener('change',e=>{const t=e.target,r=root._r;
- if(t.id==='gEat'){S.eat=t.value||'19:00';save();render()}
- if(t.id==='gMin'){S.mins[r.id]=Math.max(5,parseInt(t.value)||r.mins);save();render()}
- if(t.id==='gBuf'){S.buf=+t.value;save();render()}
- if(t.id==='gWho'){S.who=t.value;save()}});
-render();setInterval(()=>{if(!root.contains(document.activeElement))render()},60000);
-})();
-</script>
 <style>#citraRoot .card{margin-bottom:12px}#citraRoot details{border-top:1px solid #e6eef0;padding:6px 0}#citraRoot summary{font-weight:800;cursor:pointer;padding:6px 0;color:#0a4655}#citraRoot .ga input,#citraRoot .ga textarea{font:16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;margin:3px 3px 3px 0;max-width:100%;width:100%;box-sizing:border-box}#citraRoot .gq b{min-width:34px}#citraRoot .kgn{font-size:11px;color:#d9541e;font-weight:700}</style>
 <script>
 (function(){
@@ -1307,7 +1240,9 @@ const C=[
 ['Drinks',[I('Teh tarik kebun',18),I('Jus jambu kebun',22),I('Milo iced tea',18),I('Kelapa muda',20),I('Kelapa pandan',30),I('Jus Kendondong',30),I('Orange juice',30),I('Jus semangka',22),I('Jus alpukat',22),I('Jus buah naga',22),I('Jus sirsak',22),I('Jus mangga',22),I('Es bandung',18),I('Es lemon jahe',20),I('Es lemon tea',20),I('Es jeruk manis',20),I('Es jeruk nipis',20),I('Es milo susu',18),I('Es kopi susu',15),I('Es kopi O',12),I('Teh obeng',8),I('Teh tawar',8),I('Kopi O (hot)',8),I('Kopi susu (hot)',12),I('Teh O (hot)',8),I('Milo susu (hot)',15),I('Wedang jahe (hot)',10),I('Lemon tea (hot)',18),I('Coca-Cola',15),I('Sprite',15),I('Fanta',15),I('Pocari Sweet',15),I('Soya kaleng',15),I('Soya botol',20),I('Teh bunga',15),I('Susu beruang',20),I('Red Bull',20),I('Pokka green tea',20),I('Pokka jasmine / lemon / lychee / honey',15),I('Florida',10),I('Aqua',7),I('Sanford',7),I('Teh sejuk',8)]]
 ];
 const def={cart:{},who:'',note:'',promo:true,open:{}};
-let S=Object.assign({},def,ls.get('citra',{}));const save=()=>ls.set('citra',S);
+let S=Object.assign({},def,ls.get('citra',{}));
+const pk=()=>{const L=[];let t=0;C.forEach(c=>c[1].forEach((it,ix)=>{const q=S.cart[c[0]+'|'+ix]||0;if(q){t+=q*it.p;L.push((it.kg?q+' kg ':q+' × ')+it.n)}}));return L.length?{c:{name:'Citra Kebun',who:S.who||'',lines:L,tot:S.promo?t*0.85:t,note:S.note||'',promo:!!S.promo}}:{}};
+const save=()=>{ls.set('citra',S);window.__pushPicks&&__pushPicks('citra',pk())};
 const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
 function render(){
@@ -1324,7 +1259,7 @@ function render(){
  h+=`<label class="small" style="display:block;margin:10px 0"><input type="checkbox" id="cPromo"${S.promo?' checked':''}> Apply the 15% promo in the estimate</label>
  <div class="gs"><div>${cnt?`<b>${cnt} dish${cnt>1?'es':''}</b> · ${money(tot)}${S.promo?`<br><small>after 15% promo about ${money(tot-disc)}</small>`:''}`:'Nothing added yet'}</div><div><button id="cCp"${cnt?'':' disabled'}>Copy order</button> <button class="ghost" id="cRs"${cnt?'':' disabled'}>Reset</button></div></div>
  <p class="small mut" id="cMsg"></p><ul class="pts"><li>Fish, crab and prawn are priced per kg: set the kg now as an estimate, then change it after they are weighed</li><li>Estimate only: the restaurant bill is the final one</li></ul></div>`;
- const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);root._l=lines;root._t=tot;root._d=disc}
+ h+='<div id="pkBoard_citra">'+(window.__board?__board('citra'):'')+'</div>';const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);root._l=lines;root._t=tot;root._d=disc}
 root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;save()}},true);
 root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.q){const k=t.dataset.q;let v=Math.round(((S.cart[k]||0)+(+t.dataset.d))*2)/2;if(v<=0)delete S.cart[k];else S.cart[k]=v;save();render();return}
@@ -1334,6 +1269,26 @@ root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
   (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(done,()=>{window.prompt('Copy this order:',x)})}});
 root.addEventListener('change',e=>{const t=e.target;if(t.id==='cWho'){S.who=t.value;save()}if(t.id==='cNote'){S.note=t.value;save()}if(t.id==='cPromo'){S.promo=t.checked;save();render()}});
 render();
+})();
+</script>
+<style>.pkb h3{margin:0 0 6px}.pkb .pw{border-top:1px solid #e6eef0;padding:8px 0}.pkb .pw b{color:#0a4655}.pkb ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.pkb .pt{float:right;font-weight:800}</style>
+<script>
+(function(){
+const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const own=()=>ls.get('picks',{});
+function entries(kind){const out=[];const add=(P,mine)=>{const o=P&&P[kind];if(!o)return;Object.keys(o).forEach(k=>{if(k==='t')return;const r=o[k];if(r&&r.lines&&r.lines.length)out.push(Object.assign({mine},r))})};
+ add(own(),true);PLANS.forEach(d=>{if(d&&d.picks&&(!UID||d.picks.uid!==UID))add(d.picks,false)});return out}
+window.__board=function(kind){const E=entries(kind);
+ if(!E.length)return'<div class="card pkb"><h3>What everyone chose</h3><p class="small">Nothing chosen yet. Anyone who adds items here will show up for the whole family.</p></div>';
+ const g=kind==='grab'?E.reduce((a,r)=>{(a[r.name]=a[r.name]||[]).push(r);return a},{}):{'Citra Kebun':E};
+ let h='<div class="card pkb"><h3>What everyone chose</h3><p class="small">Updates by itself. Everyone with the link sees this.</p>';
+ Object.keys(g).forEach(n=>{if(kind==='grab')h+='<div class="gh" style="font-weight:800;margin-top:8px">'+e2(n)+'</div>';
+  g[n].forEach(r=>{h+='<div class="pw"><span class="pt">'+Math.round(r.tot/1000)+'k<small> · S$'+Math.round(r.tot/FX.rate)+'</small></span><b>'+e2(r.who||'(no name given)')+'</b>'+(r.mine?' <small>(this phone)</small>':'')+'<ul>'+r.lines.map(l=>'<li>'+e2(l)+'</li>').join('')+'</ul>'+(r.note?'<small>Note: '+e2(r.note)+'</small>':'')+(kind==='grab'&&r.eat?'<br><small>Eat at '+e2(r.eat)+'</small>':'')+'</div>'})});
+ return h+'</div>'};
+setTimeout(()=>{try{__rePicks()}catch(e){}},0);setInterval(()=>{try{__rePicks()}catch(e){}},3000);
+window.__rePicks=function(){['grab','citra'].forEach(k=>{const el=document.getElementById('pkBoard_'+k);if(el)el.innerHTML=__board(k)})};
+let tm=null;
+window.__pushPicks=function(kind,obj){const P=own();P[kind]=obj;ls.set('picks',P);clearTimeout(tm);tm=setTimeout(()=>{if(DB&&UID){try{DB.doc('plans/'+UID).set(cloudDoc()).catch(()=>{})}catch(e){}}},700);__rePicks()};
 })();
 </script>
 </body>
