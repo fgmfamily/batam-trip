@@ -466,6 +466,7 @@ body.sub .hero .zoom.open{display:flex!important}
   <div class="card"><h3>Pictures (tap to enlarge)</h3><div class="imgs" id="allImgs"></div></div>
 </section>
 
+<section class="panel" id="p-ird"><h2>In-room dining</h2><div id="irdRoot"></div></section>
 <section class="panel" id="p-citra"><h2>Citra Kebun Resto</h2><div id="citraRoot"></div></section>
 <section class="panel" id="p-info"><h2>Info &amp; updates</h2>
   <div id="posts"></div>
@@ -561,7 +562,7 @@ const kg=g=>(g/1000).toFixed(2).replace(/\.?0+$/,'')||'0';
 const qtyLabel=(i,q,o)=>{if(i.u!=='g')return'× '+q;const w=o&&o.w&&o.w[i.id];if(w&&w.length)return kg(q)+' kg weighed'+(w.length>1?' ('+w.map(kg).join(' + ')+')':'');return q+' g'+(o&&o.q&&o.q[i.id]?' (estimate)':'')};
 
 /* ---------- tabs ---------- */
-const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['citra','Citra Kebun'],['tools','Trip tools'],['files','Files'],['info','Info']];
+const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['ird','In-room dining'],['citra','Citra Kebun'],['tools','Trip tools'],['files','Files'],['info','Info']];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function go(t){if(!TABS.some(x=>x[0]===t))t='trip';$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{history.replaceState(null,'','#'+t)}catch(e){}}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);scrollTo(0,0)}};
@@ -833,7 +834,7 @@ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.tar
 const IC={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 4.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',car:'<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><path d="M7 18h.01M17 18h.01"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.6"/>',utensils:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8a2 2 0 0 1-2 2M17 3c-2 2-2.5 5-2.5 8H17v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',phone:'<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 12l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',ship:'<path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M5 14l1-6h12l1 6zM12 8V4h3"/>'};
 IC.leaf='<path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>';IC.bag='<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',citra:'leaf',tools:'list',files:'file',info:'info'};
+const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',citra:'leaf',ird:'utensils',tools:'list',files:'file',info:'info'};
 $$('#tabs button').forEach(b=>{b.innerHTML=svg(TI[b.dataset.t])+'<span>'+b.textContent+'</span>'});
 Object.entries(TI).forEach(([t,k])=>{const h=$('#p-'+t+' > h2');if(h)h.innerHTML=`<span class="ic">${svg(k)}</span><span>${h.textContent}</span>`});
 $('.hero h1').insertAdjacentHTML('afterbegin',svg('ship'));
@@ -844,7 +845,7 @@ $('.hero .chips').insertAdjacentHTML('afterbegin',`<span class="chip pulse">${sv
 const di=dd<0?0:Math.min(dd,4),big=dd<0?-dd:dd<=4?dd+1:'✓',lab=dd<0?(-dd===1?'day to go':'days to go'):dd<=4?'of 5 days':'home';
 const title=dd<0?'Then: '+DAYS[0].d+' · '+DAYS[0].t:dd<=4?'Today: '+DAYS[dd].d+' · '+DAYS[dd].t:'Welcome home!';
 const evs=dd>4?'':DAYS[di].e.slice(dd<0?1:0,dd<0?4:3).map(e=>`<li>${esc(e[0])}: ${esc(e[1])}</li>`).join('');
-const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['citra','leaf','Citra Kebun menu'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
+const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['ird','utensils','In-room dining'],['citra','leaf','Citra Kebun menu'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
 $('#p-trip > h2').insertAdjacentHTML('afterend',`<div id="dash"><div class="quick">${Q.map(q=>`<button class="q" data-go="${q[0]}"><span class="ic">${svg(q[1])}</span>${q[2]}</button>`).join('')}<a class="q" target="_blank" rel="noopener" href="https://wa.me/6282168280212"><span class="ic">${svg('phone')}</span>WhatsApp Devi</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/6285363011991"><span class="ic">${svg('car')}</span>WhatsApp Donny</a></div></div>`);
 $('#dash').onclick=e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='plan')$('#copyPlan').click();else if(t.dataset.go==='fx')openFx();else{go(t.dataset.go);scrollTo({top:0,behavior:'smooth'})}};
 if(dd>=0&&dd<=4)$$('#days .day')[dd]?.classList.add('today');
@@ -1108,7 +1109,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v38 · 24 Nov 2026';
+ const V='v39 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1271,6 +1272,43 @@ root.addEventListener('change',e=>{const t=e.target;if(t.id==='cWho'){S.who=t.va
 render();
 })();
 </script>
+<style>#irdRoot .card{margin-bottom:12px}#irdRoot details{border-top:1px solid #e6eef0;padding:6px 0}#irdRoot summary{font-weight:800;cursor:pointer;padding:6px 0;color:#0a4655}#irdRoot .ga input{font:16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;width:100%;box-sizing:border-box}#irdRoot .gq b{min-width:30px}#irdRoot .gc button.on{background:#0a4655;color:#fff;border-color:#0a4655}</style>
+<script>
+(function(){
+const root=document.getElementById('irdRoot');
+const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=['Wed 9 Dec','Thu 10 Dec','Fri 11 Dec','Sat 12 Dec','Sun 13 Dec'],M=['Lunch','Dinner','Snack','Late night','Breakfast extra'];
+const def={fam:'C',day:D[0],meal:'Dinner',carts:{},open:{},note:{}};
+let S=Object.assign({},def,ls.get('ird',{}));
+const slot=()=>S.fam+'|'+S.day+'|'+S.meal;
+const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
+const pk=()=>{const o={};Object.keys(S.carts).forEach(k=>{const c=S.carts[k],L=[];let t=0;HC.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=c[ti+'|'+ix]||0;if(q){t+=q*pr*1000;L.push(q+' × '+n)}}));if(L.length){const[f,d,m]=k.split('|');o[k]={name:(FAMS.find(x=>x.id===f)||{}).name||f,who:(FAMS.find(x=>x.id===f)||{}).name||f,day:d,meal:m,lines:L,tot:t,note:(S.note&&S.note[k])||''}}});return o};
+const save=()=>{ls.set('ird',S);window.__pushPicks&&__pushPicks('ird',pk())};
+function render(){
+ const k=slot(),cart=S.carts[k]||{};let tot=0,cnt=0;const lines=[];
+ let h=`<div class="card"><h3>Order to the room</h3><ul class="pts"><li>Same menu as HARRIS Café. Prices include tax and service</li><li>Pick the family, the day and the meal, then add what you order</li><li>Each day and meal is saved separately and shown to everyone below</li><li>Charge it to the room at the resort, then each family pays its own</li></ul>
+ <div class="gc">${FAMS.map(f=>`<button data-f="${f.id}" class="${f.id===S.fam?'on':''}">${e2(f.name)}</button>`).join('')}</div>
+ <div class="gc">${D.map(d=>`<button data-d="${d}" class="${d===S.day?'on':''}">${d}</button>`).join('')}</div>
+ <div class="gc">${M.map(m=>`<button data-m="${m}" class="${m===S.meal?'on':''}">${m}</button>`).join('')}</div>
+ <div class="ga"><input id="iNote" placeholder="Note (time, spice level, allergies)" value="${e2((S.note&&S.note[k])||'')}"></div></div><div class="card">`;
+ HC.forEach(([ti,it])=>{h+=`<details data-c="${e2(ti)}"${S.open[ti]?' open':''}><summary>${e2(ti)}</summary>`;
+  it.forEach(([n,pr],ix)=>{const key=ti+'|'+ix,q=cart[key]||0;if(q){tot+=q*pr*1000;cnt++;lines.push(q+' × '+n)}
+   h+=`<div class="gi"><div class="n">${e2(n)}</div><div class="p">${pr}k<small>S$${(pr*1000/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(key)}" data-v="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(key)}" data-v="1" aria-label="Add">+</button></div></div>`});
+  h+='</details>'});
+ h+=`<div class="gs"><div>${cnt?`<b>${cnt} item${cnt>1?'s':''}</b> · ${money(tot)}`:'Nothing added yet'}</div><div><button class="ghost" id="iRs"${cnt?'':' disabled'}>Clear this meal</button></div></div></div>`;
+ h+='<div id="pkBoard_ird">'+(window.__board?__board('ird'):'')+'</div>';
+ const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y)}
+root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;ls.set('ird',S)}},true);
+root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.f){S.fam=t.dataset.f;ls.set('ird',S);render();return}
+ if(t.dataset.d){S.day=t.dataset.d;ls.set('ird',S);render();return}
+ if(t.dataset.m){S.meal=t.dataset.m;ls.set('ird',S);render();return}
+ if(t.dataset.q){const k=slot(),c=S.carts[k]=S.carts[k]||{},key=t.dataset.q;c[key]=Math.max(0,(c[key]||0)+(+t.dataset.v));if(!c[key])delete c[key];if(!Object.keys(c).length)delete S.carts[k];save();render();return}
+ if(t.id==='iRs'){delete S.carts[slot()];save();render()}});
+root.addEventListener('change',e=>{if(e.target.id==='iNote'){S.note=S.note||{};S.note[slot()]=e.target.value;save()}});
+render();
+})();
+</script>
 <style>.pkb h3{margin:0 0 6px}.pkb .pw{border-top:1px solid #e6eef0;padding:8px 0}.pkb .pw b{color:#0a4655}.pkb ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.pkb .pt{float:right;font-weight:800}</style>
 <script>
 (function(){
@@ -1280,13 +1318,14 @@ function entries(kind){const out=[];const add=(P,mine)=>{const o=P&&P[kind];if(!
  add(own(),true);PLANS.forEach(d=>{if(d&&d.picks&&(!UID||d.picks.uid!==UID))add(d.picks,false)});return out}
 window.__board=function(kind){const E=entries(kind);
  if(!E.length)return'<div class="card pkb"><h3>What everyone chose</h3><p class="small">Nothing chosen yet. Anyone who adds items here will show up for the whole family.</p></div>';
+ if(kind==='ird'){const days=['Wed 9 Dec','Thu 10 Dec','Fri 11 Dec','Sat 12 Dec','Sun 13 Dec'],ms=['Breakfast extra','Lunch','Snack','Dinner','Late night'];E.sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||ms.indexOf(a.meal)-ms.indexOf(b.meal)||a.who.localeCompare(b.who));let h='<div class="card pkb"><h3>What each family ordered</h3><p class="small">Updates by itself. Everyone with the link sees this.</p>',last='';E.forEach(r=>{if(r.day!==last){h+='<div class="gh" style="font-weight:800;margin-top:8px">'+e2(r.day)+'</div>';last=r.day}h+='<div class="pw"><span class="pt">'+Math.round(r.tot/1000)+'k<small> · S$'+Math.round(r.tot/FX.rate)+'</small></span><b>'+e2(r.who)+'</b> · '+e2(r.meal)+(r.mine?' <small>(this phone)</small>':'')+'<ul>'+r.lines.map(l=>'<li>'+e2(l)+'</li>').join('')+'</ul>'+(r.note?'<small>Note: '+e2(r.note)+'</small>':'')+'</div>'});return h+'</div>'}
  const g=kind==='grab'?E.reduce((a,r)=>{(a[r.name]=a[r.name]||[]).push(r);return a},{}):{'Citra Kebun':E};
  let h='<div class="card pkb"><h3>What everyone chose</h3><p class="small">Updates by itself. Everyone with the link sees this.</p>';
  Object.keys(g).forEach(n=>{if(kind==='grab')h+='<div class="gh" style="font-weight:800;margin-top:8px">'+e2(n)+'</div>';
   g[n].forEach(r=>{h+='<div class="pw"><span class="pt">'+Math.round(r.tot/1000)+'k<small> · S$'+Math.round(r.tot/FX.rate)+'</small></span><b>'+e2(r.who||'(no name given)')+'</b>'+(r.mine?' <small>(this phone)</small>':'')+'<ul>'+r.lines.map(l=>'<li>'+e2(l)+'</li>').join('')+'</ul>'+(r.note?'<small>Note: '+e2(r.note)+'</small>':'')+(kind==='grab'&&r.eat?'<br><small>Eat at '+e2(r.eat)+'</small>':'')+'</div>'})});
  return h+'</div>'};
 setTimeout(()=>{try{__rePicks()}catch(e){}},0);setInterval(()=>{try{__rePicks()}catch(e){}},3000);
-window.__rePicks=function(){['grab','citra'].forEach(k=>{const el=document.getElementById('pkBoard_'+k);if(el)el.innerHTML=__board(k)})};
+window.__rePicks=function(){['ird','citra'].forEach(k=>{const el=document.getElementById('pkBoard_'+k);if(el)el.innerHTML=__board(k)})};
 let tm=null;
 window.__pushPicks=function(kind,obj){const P=own();P[kind]=obj;ls.set('picks',P);clearTimeout(tm);tm=setTimeout(()=>{if(DB&&UID){try{DB.doc('plans/'+UID).set(cloudDoc()).catch(()=>{})}catch(e){}}},700);__rePicks()};
 })();
