@@ -669,7 +669,7 @@ function renderInfo(){$('#posts').innerHTML=POSTS.length?POSTS.map(p=>`<div clas
  $('#postFiles').innerHTML=POSTS.filter(p=>p.fileId).map(p=>`<div class="file"><div class="nm"><b>${esc(p.title)}</b><div class="small mut">${esc(p.fileName||'')}</div></div><a class="btn ghost" href="/_blob/${esc(p.fileId)}" target="_blank" rel="noopener">Open</a></div>`).join('');
  $('#admin').classList.toggle('hidden',!CAN_EDIT);$('#cTax').value=CFG.taxPct;$('#cFx').value=FX.rate;$('#cFxd').value=FX.date;$('#cSvc').value=CFG.svcPct;
  $('#mList').innerHTML=CFG.custom.map(c=>`<div>${esc(c.name)} · ${rp(c.price)} <a href="#info" data-delm="${esc(c.id)}">remove</a></div>`).join('');
- $('#infoStatus').textContent=DB?'':'Updates from the organiser appear here when you are signed in to Claude.'}
+ $('#infoStatus').textContent=DB?'':'No updates from the organiser yet.'}
 $('#posts').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;e.preventDefault();try{await DB.doc('site/'+id).delete()}catch(x){}};
 $('#mList').onclick=async e=>{const id=e.target.dataset.delm;if(!id)return;e.preventDefault();await saveCfg({custom:CFG.custom.filter(c=>c.id!==id)})};
 async function saveCfg(p){const n={...CFG,...p};try{await DB.doc('site/config').set({type:'config',taxPct:n.taxPct,svcPct:n.svcPct,custom:n.custom,fx:n.fx||FX});CFG=n;if(n.fx)FX=n.fx;refresh();return true}catch(e){$('#pMsg').textContent='Could not save: '+(e.message||'no permission');return false}}
@@ -1135,7 +1135,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v50 · 6 Dec 2026';
+ const V='v51 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1877,7 +1877,10 @@ body[data-g=today] #lxbar{display:none}
 #bnav svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bnav button.on{color:var(--deep)}
 #bnav button.on{border:0!important}#bnav button::before{content:none!important}#bnav button.on::after{content:'';position:absolute;top:-7px;width:26px;height:3px;border-radius:3px;background:var(--gold)}
-#orderBar{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+#orderBar{bottom:calc(78px + env(safe-area-inset-bottom))!important}#orderBar:not(.on){visibility:hidden;pointer-events:none}
+.note{background:#fbf4e4!important;border:1px solid #efe1bf!important;border-left:4px solid var(--gold)!important;border-radius:16px!important;color:#4b3d1c}
+h3.sec{font:700 12px system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;margin:22px 4px 10px!important}
+.tk{border-radius:22px!important;box-shadow:var(--lsh)!important}
 #toasts{bottom:calc(88px + env(safe-area-inset-bottom))!important}
 #verStamp{opacity:.55}
 
@@ -1893,8 +1896,14 @@ main{max-width:1120px;padding:14px 32px 34px}
 #p-today #nowBar{grid-column:2;grid-row:2;padding-top:22px}
 #p-today .lxquick{grid-column:2;padding-top:14px}
 #p-today #lxpayBox,#p-today .lxsec:last-child{grid-column:2}
-.panel:not(#p-today){max-width:880px;margin-left:auto;margin-right:auto}
-#lxbar{padding-left:max(18px,calc((100% - 880px)/2));padding-right:max(18px,calc((100% - 880px)/2))}
+body{--pw:880px}
+body[data-t=trip],body[data-t=tickets],body[data-t=activities],body[data-t=costs]{--pw:1120px}
+.panel:not(#p-today){max-width:var(--pw);margin-left:auto;margin-right:auto}
+#lxbar{padding-left:max(18px,calc((100% - var(--pw))/2));padding-right:max(18px,calc((100% - var(--pw))/2))}
+#days{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}#days .day{margin:0}
+#bkRoot{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}#bkRoot>.stat,#bkRoot>.sec,#bkRoot>.bkrules,#bkRoot>.bknote{grid-column:1/-1}#bkRoot>.tk{margin:0}
+#planCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}#planCards>.card{margin:0}
+#famCosts{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}#famCosts>#pdMsg{grid-column:1/-1}#famCosts>.card{margin:0}
 #lxseg{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 #bnav>div{max-width:640px}
 }

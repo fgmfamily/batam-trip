@@ -1,6 +1,6 @@
 /* Batam trip app: lets the app open with no internet.
    Bump the version number below every time index.html changes. */
-const CACHE = 'batam-trip-v50';
+const CACHE = 'batam-trip-v51';
 const SHELL = ['./', 'index.html', 'config.js', 'shim.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
