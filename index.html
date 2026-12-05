@@ -519,6 +519,7 @@ const CAT=[['Jet ski single · 15 min (weekday)',550000,1],['Jet ski single · 1
 const FILES=[
  ['Official_Confirmation_Letter_Mrs_Samirah.pdf','HARRIS Resort confirmation letter · No. 100991 (PDF)','PDF'],
  ['Ferry_Booking_OBVIRLXU.pdf','Majestic ferry booking OBVIRLXU · Samirah, Muhammad, Adam, Ammar (PDF, passport numbers hidden)','PDF'],
+ ['Kakak_Ferry_Return_14Dec.png','Kakak & family · changed ferry return Mon 14 Dec, 3:30pm to 5:15pm (screenshot, phone, email and barcode hidden)','Image'],
  ['Ferry_Booking_OB5QYBOC.pdf','Majestic ferry booking OB5QYBOC · Abah, Mama, Nia · S$261 (PDF, passport and contact details hidden)','PDF'],
  ['Driver_Invoice_JW-321.pdf','Driver booking invoice · Trip JW-321 · IDR 1,800,000 (PDF, bank details hidden)','PDF'],
  ['MENU_BARELANG_SEAFOOD_RESTAURANT_1.pdf','Barelang Seafood full photo menu, 26 pages (PDF)','PDF'],
@@ -1106,7 +1107,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v33 · 24 Nov 2026';
+ const V='v34 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
