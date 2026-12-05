@@ -437,7 +437,7 @@ body.sub .hero .zoom.open{display:flex!important}
     <table id="solat"></table>
     <p class="small mut">Resort prayer-room location: ask the front office on arrival.</p></div>
   <div class="card"><h3>Who pays what</h3>
-    <ul class="pts"><li>Tick each line when it is paid</li><li>Ticks are saved on this phone only</li></ul>
+    <ul class="pts"><li>Tick each line when it is paid</li><li>Ticks are shared with the whole family (needs signal)</li></ul>
     <div id="payList"></div><div class="note" id="payTot"></div></div>
   <div class="card"><h3>Packing checklist</h3>
     <div class="row"><div class="f"><label>Whose list?</label><select id="packWho"></select></div></div>
@@ -487,6 +487,8 @@ body.sub .hero .zoom.open{display:flex!important}
 </section>
 
 </main>
+<style>#syncDot{position:fixed;left:8px;bottom:8px;z-index:50;background:#fff;border:1px solid #cfd9db;border-radius:99px;padding:3px 9px;font:700 11px system-ui;color:#5d727a;box-shadow:0 1px 4px #0002;pointer-events:none}#syncDot i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#9fb2b8}#syncDot.on i{background:#1f9d55}#syncDot.off i{background:#d9541e}</style><div id="syncDot"><i></i><span>…</span></div>
+<script>(function(){function u(){var e=document.getElementById('syncDot');if(!e)return;var A=window.__tripAdmin,on=A&&A.on,n=navigator.onLine;e.className=on&&n?'on':(on?'off':'');e.lastChild.textContent=!on?'Not shared (this phone only)':n?'Shared · live':'Offline · will send later'}setInterval(u,3000);addEventListener('online',u);addEventListener('offline',u);document.addEventListener('DOMContentLoaded',u)})()</script>
 <script src="config.js"></script><script src="shim.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -721,7 +723,7 @@ go(location.hash.slice(1));refresh();
  renderInfo();renderAll();
  DB.collection('site').onSnapshot(s=>{const r=rowsOf(s),c=r.find(x=>x.type==='config');if(c)CFG={taxPct:c.taxPct??10,svcPct:c.svcPct??0,custom:c.custom||[]};if(c&&c.fx&&c.fx.rate)FX=c.fx;{const af=r.find(x=>x.type==='fx');if(af&&af.rate&&af.ts>(FX.ts||0))FX={rate:af.rate,date:af.date,ts:af.ts,src:af.src};WX=r.find(x=>x.type==='weather')||null}POSTS=r.filter(x=>x.type==='post').sort((a,b)=>b.ts-a.ts);window.GREST=r.filter(x=>x.type==='grabrest');try{window.__grabRe&&__grabRe()}catch(e){}refresh()},()=>{});
  DB.collection('orders').onSnapshot(s=>{ALL=rowsOf(s);renderAll();renderCosts()},()=>{});
- DB.collection('plans').onSnapshot(s=>{PLANS=rowsOf(s);try{window.__rePicks&&__rePicks()}catch(e){}renderPlan();renderBreakfast();renderCosts()},()=>{});
+ DB.collection('plans').onSnapshot(s=>{PLANS=rowsOf(s);try{window.__rePicks&&__rePicks()}catch(e){}try{renderPay();renderPack()}catch(e){}renderPlan();renderBreakfast();renderCosts()},()=>{});
 }catch(e){}})();
 </script>
 <script>
@@ -752,15 +754,17 @@ $('#solat').innerHTML='<thead><tr><td>Day</td><td>Subuh</td><td>Dhuha</td><td>Zu
 $('#solat').parentElement.style.overflowX='auto';
 const DP=()=>FAMS.filter(f=>f.id!=='A').map(f=>({id:'dp'+f.id,t:f.name+' pays Abah (deposit share)',a:accOf(f.id)/2}));
 const BAL=()=>FAMS.map(f=>({id:'bal'+f.id,t:f.name+' · resort balance at check-in',a:accOf(f.id)/2}));
-function renderPay(){const paid=ls.get('paid',{}),rows=[...DP(),...BAL()];
+const SHM=n=>{const o=Object.assign({},ls.get('sh.'+n,{}));(typeof PLANS!=='undefined'?PLANS:[]).forEach(d=>{const m=d&&d[n];if(m)for(const k in m){const e=m[k];if(e&&(!o[k]||(e.t||0)>(o[k].t||0)))o[k]=e}});return o};
+const SHS=(n,k,v)=>{const o=ls.get('sh.'+n,{});o[k]={v:v?1:0,t:Date.now()};ls.set('sh.'+n,o);try{if(DB&&UID)DB.doc('plans/'+UID).set(cloudDoc()).catch(()=>{})}catch(e){}};
+function renderPay(){const sm=SHM('paid2'),paid=new Proxy({},{get:(_,k)=>sm[k]&&sm[k].v}),rows=[...DP(),...BAL()];
  $('#payList').innerHTML=rows.map(r=>`<label class="pay"><input type="checkbox" data-k="${r.id}" ${paid[r.id]?'checked':''}><span><b>${esc(r.t)}</b><small>${rp(r.a)}</small></span></label>`).join('');
  const left=DP().filter(r=>!paid[r.id]).reduce((a,r)=>a+r.a,0),lb=BAL().filter(r=>!paid[r.id]).reduce((a,r)=>a+r.a,0);
  $('#payTot').innerHTML=`<ul class="pts"><li>Still to pay Abah: <b>${rpt(left)}</b> (${sg(left)})</li><li>Resort balance still to pay: <b>${rpt(lb)}</b> (${sg(lb)})</li></ul>`}
-$('#payList').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const p=ls.get('paid',{});p[k]=e.target.checked;ls.set('paid',p);renderPay()});
+$('#payList').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;SHS('paid2',k,e.target.checked);renderPay()});
 const PACK=['Passport (valid 6+ months)','Ferry booking / tickets','Resort confirmation no. 100991','Cash (SGD and rupiah)','Phone charger & power bank','Swimwear & towel','Sunscreen & hat','Umbrella / light raincoat','Personal medicine','Comfortable shoes (ATV, walking)','Prayer clothes / sejadah','Immigration forms: check current rules'];
 $('#packWho').innerHTML=FAMS.flatMap(f=>f.m).concat(['Nia']).filter((x,i,a)=>a.indexOf(x)===i).map(n=>`<option>${esc(n)}</option>`).join('');
-function renderPack(){const w=$('#packWho').value,d=ls.get('pack.'+w,[]);$('#packList').innerHTML=PACK.map((x,i)=>`<label class="pay"><input type="checkbox" data-i="${i}" ${d.includes(i)?'checked':''}><span><b>${esc(x)}</b></span></label>`).join('');$('#packCount').textContent=d.length+' of '+PACK.length+' packed'}
-$('#packWho').onchange=renderPack;$('#packList').addEventListener('change',e=>{const i=+e.target.dataset.i,w=$('#packWho').value;let d=ls.get('pack.'+w,[]);d=e.target.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);ls.set('pack.'+w,d);renderPack()});
+function renderPack(){const w=$('#packWho').value,pm=SHM('pack'),d=PACK.map((x,i)=>i).filter(i=>pm[w+'|'+i]&&pm[w+'|'+i].v);$('#packList').innerHTML=PACK.map((x,i)=>`<label class="pay"><input type="checkbox" data-i="${i}" ${d.includes(i)?'checked':''}><span><b>${esc(x)}</b></span></label>`).join('');$('#packCount').textContent=d.length+' of '+PACK.length+' packed'}
+$('#packWho').onchange=renderPack;$('#packList').addEventListener('change',e=>{const i=+e.target.dataset.i,w=$('#packWho').value;SHS('pack',w+'|'+i,e.target.checked);renderPack()});
 renderPay();renderPack();
 /* costs share */
 function costsText(){const paid=ls.get('paid',{});return'BATAM TRIP · COSTS (estimates)\nS$1 = IDR '+FX.rate.toLocaleString('en-US')+'\n\n'+FAMS.map(f=>{const c=costs(f.id).v,t=Object.entries(c).reduce((a,[k,v])=>k==='pers'?a:a+v,0);return f.name+': '+rpt(t)+' ('+sg(t)+')'}).join('\n')+'\n\nPay Abah (room deposit share):\n'+DP().map(r=>'  '+r.t.replace(' (deposit share)','')+': '+rpt(r.a)+' ('+sg(r.a)+')'+(paid[r.id]?' ✓ paid':'')).join('\n')}
@@ -1131,7 +1135,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v47 · 6 Dec 2026';
+ const V='v48 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1203,7 +1207,7 @@ const _r=renderCosts;
 const M=n=>n>=1e6?(Math.round(n/1e4)/100)+'m':Math.round(n/1e3)+'k',S=n=>'S$'+Math.round(n/FX.rate).toLocaleString('en-US'),amt=n=>'<div class="am">'+S(n)+'<span>'+M(n)+'</span></div>';
 const G=[['Pay Abah',['rdp']],['Pay at the resort on 9 Dec · room',['room']],['Already booked',['ferry','drv']],['On the spot / at check-out',['xn','bf','act','cafe','food']]];
 let busy=false,okMsg='';
-window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
+window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),paid2:ls.get('sh.paid2',{}),pack:ls.get('sh.pack',{}),picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
 function allPaid(){const out={};[ls.get('cpaid',{}),...PLANS.map(d=>d&&d.paid)].forEach(m=>{if(!m)return;for(const k in m){const e=m[k];if(e&&(!out[k]||(e.t||0)>(out[k].t||0)))out[k]=e}});return out}
 function syncPaid(){const m=allPaid(),j=JSON.stringify(m);ls.set('cpaid',m);
  if(DB&&UID&&!busy&&j!==ls.get('cpaidPushed','')){busy=true;
