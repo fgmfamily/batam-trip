@@ -385,6 +385,7 @@ body.sub .hero .zoom.open{display:flex!important}
   <p class="small mut" style="margin:0 0 8px">All tickets booked and confirmed. Kakak's family (23 Nov), Samirah's family (4 passengers) and Abah, Mama and Nia (3 passengers) on 24 Nov. All Premium cabin.</p>
   <b>Going · Wed 9 Dec 2026</b><ul class="pts"><li><b>Depart Tanah Merah 8:15am</b> (Singapore time)</li><li><b>Arrive Batam Centre 8:00am</b> (Batam time = 9:00am Singapore time)</li><li>Sailing about 45 minutes</li><li><b>Be at Tanah Merah by 6:45am</b> (90 minutes before). Departure gate closes 7:55am, no exception</li><li>Breakfast at the terminal first, if time permits</li><li>Driver meets us at 9:30am</li></ul>
   <b>Return · Sun 13 Dec 2026</b><ul class="pts"><li><b>Depart Batam Centre 1:00pm</b> (Batam time)</li><li><b>Arrive Tanah Merah 2:45pm</b> (Singapore time)</li><li>Be at Batam Centre by 11:30am (90 minutes before). Gate closes 12:40pm</li><li>Driver picks us up at the resort at 9:30am</li></ul>
+  <b>Kakak &amp; family return · Mon 14 Dec 2026</b><ul class="pts"><li><b>Depart Batam Centre 3:30pm</b> (Batam time)</li><li><b>Arrive Tanah Merah 5:15pm</b> (Singapore time)</li><li>Be at Batam Centre by 2:00pm (90 minutes before)</li><li>Booking OB1XLAHC · the driver booking does not cover this day</li></ul>
   <ul class="pts small"><li>Bring passport (valid 6 months + 5 days) and the printed or saved itinerary</li><li>Show the itinerary at the counter to get the boarding pass</li><li>Batam is 1 hour behind Singapore</li></ul></div>
 </section>
 
@@ -518,6 +519,7 @@ const CAT=[['Jet ski single · 15 min (weekday)',550000,1],['Jet ski single · 1
 const FILES=[
  ['Official_Confirmation_Letter_Mrs_Samirah.pdf','HARRIS Resort confirmation letter · No. 100991 (PDF)','PDF'],
  ['Ferry_Booking_OBVIRLXU.pdf','Majestic ferry booking OBVIRLXU · Samirah, Muhammad, Adam, Ammar (PDF, passport numbers hidden)','PDF'],
+ ['Ferry_Booking_OB5QYBOC.pdf','Majestic ferry booking OB5QYBOC · Abah, Mama, Nia · S$261 (PDF, passport and contact details hidden)','PDF'],
  ['Driver_Invoice_JW-321.pdf','Driver booking invoice · Trip JW-321 · IDR 1,800,000 (PDF, bank details hidden)','PDF'],
  ['MENU_BARELANG_SEAFOOD_RESTAURANT_1.pdf','Barelang Seafood full photo menu, 26 pages (PDF)','PDF'],
  ['1795415357384_image.png','HARRIS Café breakfast price (screenshot)','Image'],
@@ -1025,13 +1027,13 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 (function(){
  const root=document.getElementById('bkRoot');if(!root)return;
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const FER=[{id:'OB1XLAHC',who:'Kakak & family',pax:['Kakak','Abg Hairul','Sarah','Khalid'],on:'23 Nov'},{id:'OBVIRLXU',who:'Samirah & family',pax:['Samirah','Muhammad','Adam','Ammar'],on:'24 Nov'},{id:'OB5QYBOC',who:'Abah, Mama & Nia',pax:['Abah','Mama','Nia'],on:'24 Nov'}];
+ const FER=[{id:'OB1XLAHC',who:'Kakak & family',pax:['Kakak','Abg Hairul','Sarah','Khalid'],on:'23 Nov',ret:{d:'Mon 14 Dec 2026',a:'15:30',b:'17:15',chg:1}},{id:'OBVIRLXU',who:'Samirah & family',pax:['Samirah','Muhammad','Adam','Ammar'],on:'24 Nov'},{id:'OB5QYBOC',who:'Abah, Mama & Nia',pax:['Abah','Mama','Nia'],on:'24 Nov'}];
  const shipSvg='<svg viewBox="0 0 24 24"><path d="M3 15l2 4h14l2-4z"/><path d="M6 15V10h9l3 5M10 10V6h3v4"/></svg>';
  const ferryCard=(b,i)=>`<div class="tk" style="animation-delay:${i*90}ms"><div class="hd"><span>MAJESTIC FAST FERRY · PREMIUM</span><i>Confirmed</i></div>
  <button class="id" data-copy="${b.id}"><small>Booking ID · booked ${b.on}</small><b>${b.id}</b><em>Tap to copy</em></button>
  <div class="bd"><div class="who">${esc(b.who)} · ${b.pax.length} passengers</div><div class="pax">${b.pax.map(p=>'<span>'+esc(p)+'</span>').join('')}</div>
  <div class="dl">Going · Wed 9 Dec 2026</div><div class="leg"><div class="p"><b>08:15</b><span>Tanah Merah · SG time</span></div><div class="ln">${shipSvg}</div><div class="p"><b>08:00</b><span>Batam Centre · Batam time</span></div></div>
- <div class="dl">Return · Sun 13 Dec 2026</div><div class="leg"><div class="p"><b>13:00</b><span>Batam Centre · Batam time</span></div><div class="ln">${shipSvg}</div><div class="p"><b>14:45</b><span>Tanah Merah · SG time</span></div></div></div>
+ <div class="dl">Return · ${b.ret?b.ret.d:'Sun 13 Dec 2026'}${b.ret?' · changed':''}</div><div class="leg"><div class="p"><b>${b.ret?b.ret.a:'13:00'}</b><span>Batam Centre · Batam time</span></div><div class="ln">${shipSvg}</div><div class="p"><b>${b.ret?b.ret.b:'14:45'}</b><span>Tanah Merah · SG time</span></div></div></div>
  <div class="acts"><button class="pri" data-pic="${b.id}">Save ticket picture</button><button data-copy="${b.id}">Copy ID</button><span id="att-${b.id}"></span></div></div>`;
  const DRV=[['Wed 9 Dec','Batam Centre → HARRIS Barelang','IDR 350,000'],['Fri 11 Dec','Full day, 12 hours (shooting range + mall)','IDR 1,100,000'],['Sun 13 Dec','HARRIS Barelang → Batam Centre','IDR 350,000']];
  const drvCard=`<div class="tk"><div class="hd"><span>DRIVER · HIACE (OLDER MODEL)</span><i>Invoice issued</i></div>
@@ -1061,7 +1063,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   T(b?'Booking ID':'Trip ID',30,600,'#5b7079');T(id,110,800,'#0a6577');y+=10;
   if(b){T(b.who+' · '+b.pax.length+' passengers',40,700,'#10303a');T(b.pax.join(', '),34,400,'#5b7079');y+=30;
    T('GOING · Wed 9 Dec 2026',32,800,'#ee6a35');T('Tanah Merah 08:15 (Singapore time)',42,700,'#10303a');T('Batam Centre 08:00 (Batam time)',42,700,'#10303a');y+=30;
-   T('RETURN · Sun 13 Dec 2026',32,800,'#ee6a35');T('Batam Centre 13:00 (Batam time)',42,700,'#10303a');T('Tanah Merah 14:45 (Singapore time)',42,700,'#10303a');y+=30;
+   T('RETURN · '+(b.ret?b.ret.d:'Sun 13 Dec 2026'),32,800,'#ee6a35');T('Batam Centre '+(b.ret?b.ret.a:'13:00')+' (Batam time)',42,700,'#10303a');T('Tanah Merah '+(b.ret?b.ret.b:'14:45')+' (Singapore time)',42,700,'#10303a');y+=30;
    T('Be at the terminal 90 min before. Gate closes 20 min before.',30,500,'#5b7079');T('Bring passport and itinerary for the boarding pass.',30,500,'#5b7079')}
   else{T('Billed to Mrs Samirah (Pick N Go)',38,700,'#10303a');y+=24;DRV.forEach(d=>{T(d[0]+' · '+d[2],40,700,'#10303a');T(d[1],32,400,'#5b7079');y+=18});y+=10;T('Total IDR 1,800,000',46,800,'#0a6577');T('IDR 600,000 per family',34,500,'#5b7079')}
   const o=document.createElement('canvas');o.width=W;o.height=Math.ceil(y+50);o.getContext('2d').drawImage(cv,0,0);return o}
@@ -1104,7 +1106,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v32 · 24 Nov 2026';
+ const V='v33 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
