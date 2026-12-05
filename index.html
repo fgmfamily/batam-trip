@@ -508,7 +508,8 @@ const DAYS=[
  {d:'Thu 10 Dec',t:'Water & ATV day',i:['act-jetski','act-atv','bl-crab'],e:[['Day','Jet ski (weather permitting)','Abg Hairul, Kakak, Muhammad'],['Day','ATV (weather permitting)','Samirah + Adam · Muhammad + Ammar · Sarah · Abg Hairul + Khalid · Kakak'],['Day','Electric bike (day to be fixed)','Adam, Ammar, Muhammad'],['Meal','Barelang Seafood','Eat at the Villa and/or at the restaurant']]},
  {d:'Fri 11 Dec',t:'Shooting range & mall',e:[['10:00am','Full-day driver','IDR 1,100,000'],['Day','Shooting range (RAD827)','Muhammad'],['Day','Batam Grand Mall','The new shopping centre']]},
  {d:'Sat 12 Dec',t:'Garden & seafood',i:['bl-prawn'],e:[['Day','Garden harvesting'],['Day','DC Mall (KIV, tentative)'],['Meal','Barelang Seafood','Eat at the Villa and/or at the restaurant']]},
- {d:'Sun 13 Dec',t:'Going home',e:[['9:30am','Driver picks us up at the resort','Batam time · IDR 350,000'],['After','Drive to Batam Centre ferry terminal'],['1:00pm','Majestic ferry to Tanah Merah','Batam time · arrives Tanah Merah 2:45pm Singapore time'],['Note','Standard check-out time is 12:00']]}];
+ {d:'Sun 13 Dec',t:'Going home',e:[['9:30am','Driver picks us up at the resort','Batam time · IDR 350,000'],['After','Drive to Batam Centre ferry terminal'],['1:00pm','Majestic ferry to Tanah Merah','Batam time · arrives Tanah Merah 2:45pm Singapore time'],['Note','Standard check-out time is 12:00'],['Note','Kakak & family stay one more night in the Suite and go home Mon 14 Dec']]},
+ {d:'Mon 14 Dec',t:'Kakak & family go home',e:[['12:00','Suite check-out (extra night confirmed)','Kakak & family only'],['After','Drive to Batam Centre ferry terminal','No driver booked for this day yet'],['3:30pm','Majestic ferry OB1XLAHC to Tanah Merah','Batam time · arrives 5:15pm Singapore time'],['Note','Be at Batam Centre by 2:00pm (90 minutes before)']]}];
 const TRANS=[['Wed 9 Dec','9:30am','One way: Batam Centre Ferry Terminal → HARRIS Resort Barelang',350000],['Fri 11 Dec','10:00am','Full day: shooting range + Batam Grand Mall',1100000],['Sun 13 Dec','9:30am','One way: HARRIS Resort Barelang → Batam Centre Ferry Terminal',350000]];
 const ROOM={A:{n:'Sea View',rate:1377000},B:{n:'Suite',rate:3087000},C:{n:'Villa',rate:4959000}};
 const FERRY_PP=87,NIGHTS=4,DEPOSIT=250000*NIGHTS,DRIVER_TOTAL=TRANS.reduce((a,t)=>a+t[3],0),HEAD={A:2,B:4,C:5},FERRYN={A:3,B:4,C:4};
@@ -1044,7 +1045,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  <div class="acts"><button class="pri" data-pic="JW-321">Save driver picture</button><button data-copy="JW-321">Copy Trip ID</button><span id="att-JW-321"></span></div></div>`;
  const resCard=`<div class="tk"><div class="hd"><span>HARRIS RESORT BARELANG BATAM</span><i>Confirmed</i></div>
  <button class="id" data-copy="100991"><small>Resort confirmation no. · under Mrs Samirah</small><b>100991</b><em>Tap to copy</em></button>
- <div class="bd"><ul class="tl"><li><b>Check-in</b>Wed 9 Dec · from 3:00pm (early check-in requested)</li><li><b>Check-out</b>Sun 13 Dec · 12:00 noon</li><li><b>Rooms</b>Sea View (Abah &amp; Mama) · Suite (Kakak) · Villa (Samirah)</li><li><b>Resort phone</b>+62 778 409 1111</li></ul></div>
+ <div class="bd"><ul class="tl"><li><b>Check-in</b>Wed 9 Dec · from 3:00pm (early check-in requested)</li><li><b>Check-out</b>Sun 13 Dec · 12:00 noon<br>Suite (Kakak &amp; family): Mon 14 Dec · 12:00 noon</li><li><b>Rooms</b>Sea View (Abah &amp; Mama) · Suite (Kakak) · Villa (Samirah)</li><li><b>Resort phone</b>+62 778 409 1111</li></ul></div>
  <div class="acts"><button data-copy="100991">Copy number</button><span id="att-100991"></span></div></div>`;
  root.innerHTML=`<div class="stat"><span>✓ Ferry: 3 of 3 booked</span><span>✓ Driver: invoice ready</span><span>✓ Resort: confirmed</span></div>
  <h3 class="sec">Ferry tickets</h3><div class="bkrules"><div><b>Be early:</b> at the terminal 90 minutes before. Gate closes 20 minutes before departure, no exception.</div><div><b>Bring:</b> passport valid 6 months + 5 days, and your itinerary. Exchange it for the boarding pass at the counter.</div><div><b>Time:</b> Batam is 1 hour behind Singapore.</div><div><b>Fare:</b> S$87 per person return (ticket S$56 + surcharge S$11 + terminal fees S$10 each way).</div></div>
@@ -1107,7 +1108,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v34 · 24 Nov 2026';
+ const V='v35 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
