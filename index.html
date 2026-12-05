@@ -1135,7 +1135,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v52 · 6 Dec 2026';
+ const V='v53 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1966,6 +1966,24 @@ body[data-t=trip],body[data-t=tickets],body[data-t=activities],body[data-t=costs
 #p-barelang .st button{width:34px;height:34px;border-radius:50%;border:0;background:var(--deep);color:#fff}
 #p-barelang .card.pkg{border-radius:22px}
 #p-barelang .banner{border-radius:24px;box-shadow:var(--lsh)}
+
+body[data-t=grab],body[data-t=ird],body[data-t=citra],body[data-t=barelang]{--pw:1120px}
+@media(min-width:900px){
+#grabRoot{display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
+#grabRoot>.card{margin-bottom:16px}
+#grabRoot>:nth-child(1){grid-column:1;grid-row:1}
+#grabRoot>:nth-child(2){grid-column:1;grid-row:2}
+#grabRoot>:nth-child(3){grid-column:1;grid-row:3}
+#grabRoot>:nth-child(4){grid-column:2;grid-row:1/span 4}
+#grabRoot>:nth-child(n+5){grid-column:2;grid-row:auto}
+#irdRoot,#citraRoot{display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:24px;align-items:start}
+#irdRoot>:nth-child(1),#citraRoot>:nth-child(1){grid-column:1;grid-row:1}
+#irdRoot>:nth-child(2),#citraRoot>:nth-child(2){grid-column:2;grid-row:1/span 3}
+#irdRoot>:nth-child(n+3),#citraRoot>:nth-child(n+3){grid-column:1}
+#oList{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:stretch}
+#oList>.cat,#oList>.catimg{grid-column:1/-1}
+#oList>.it{margin:0 0 4px!important}
+}
 @media print{#bnav,#lxbar{display:none!important}}
 </style>
 <script>
