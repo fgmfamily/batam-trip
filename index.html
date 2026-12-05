@@ -465,6 +465,7 @@ body.sub .hero .zoom.open{display:flex!important}
 </section>
 
 <section class="panel" id="p-grab"><h2>Order from Grab</h2><div id="grabRoot"></div></section>
+<section class="panel" id="p-citra"><h2>Citra Kebun Resto</h2><div id="citraRoot"></div></section>
 <section class="panel" id="p-info"><h2>Info &amp; updates</h2>
   <div id="posts"></div>
   <div class="card hidden" id="admin"><h3>Organiser tools</h3>
@@ -515,6 +516,9 @@ const DEFAULT={A:{lines:[],ts:0},
  C:{lines:[{n:'Jet ski single · 15 min (weekday)',w:'Muhammad',p:550000,q:1,r:1},{n:'ATV single · 15 min',w:'Samirah + Adam, Muhammad + Ammar (2 ATVs)',p:425000,q:2,r:1},{n:'Electric bike · 1 hour',w:'Adam, Ammar, Muhammad',p:150000,q:3,r:1},{n:'Shooting range · handgun, 50 bullets',w:'Muhammad (pays himself)',p:2000000,q:1,r:0,pers:1},{n:'Shooting range · rifle, 20 bullets',w:'Muhammad (pays himself)',p:1000000,q:1,r:0,pers:1}],ts:0}};
 const CAT=[['Jet ski single · 15 min (weekday)',550000,1],['Jet ski single · 1 hour (weekday)',1460000,1],['Jet ski single · 15 min (weekend)',600000,1],['Jet ski single · 1 hour (weekend)',1590000,1],['Jet ski couple · 30 min (weekday)',1260000,1],['Jet ski couple · 1 hour (weekday)',2100000,1],['Jet ski couple · 30 min (weekend)',1460000,1],['Jet ski couple · 1 hour (weekend)',2400000,1],['Banana boat · 15 min, per person',250000,1],['Kayak single · 15 min',150000,1],['Kayak single · 30 min',200000,1],['Kayak double · 15 min',250000,1],['Kayak double · 30 min',350000,1],['ATV single · 15 min',425000,1],['ATV single · 90 min',1500000,1],['ATV for kids · 15 min',250000,1],['Electric bike · 1 hour',150000,1],['Electric bike · 3 hours',240000,1],['Electric bike · 1 day',800000,1],['Archery · adult',150000,1],['Archery · kid',100000,1],['Air soft gun · 2 magazines',200000,1],['Benchrest target · 35 bullets',300000,1],['Batik painting · per session',250000,1],['Tote bag tie dye · per bag',120000,1],['ASPA relaxing massage · 60 min',800000,1],['ASPA rejuvenating massage · 90 min',1100000,1],['Spa · Active Strong Massage 60 min',350000,1],['Spa · Active Strong Massage 90 min',450000,1],['Spa · Aromatherapy Massage 60 min',375000,1],['Spa · Foot Massage 60 min',350000,1],['Spa · Body Scrub package 90 min',550000,1],['Spa · Royal Spa Treatment 120 min',750000,1],['Spa · Ritual 150 min',950000,1],['Shooting range · handgun, 50 bullets',2000000,0],['Shooting range · rifle, 20 bullets',1000000,0]];
 const FILES=[
+ ['Official_Confirmation_Letter_Mrs_Samirah.pdf','HARRIS Resort confirmation letter · No. 100991 (PDF)','PDF'],
+ ['Ferry_Booking_OBVIRLXU.pdf','Majestic ferry booking OBVIRLXU · Samirah, Muhammad, Adam, Ammar (PDF, passport numbers hidden)','PDF'],
+ ['Driver_Invoice_JW-321.pdf','Driver booking invoice · Trip JW-321 · IDR 1,800,000 (PDF, bank details hidden)','PDF'],
  ['MENU_BARELANG_SEAFOOD_RESTAURANT_1.pdf','Barelang Seafood full photo menu, 26 pages (PDF)','PDF'],
  ['1795415357384_image.png','HARRIS Café breakfast price (screenshot)','Image'],
  ['1795424836649_image.png','HARRIS Café & in-room dining · food menu','Image'],
@@ -553,7 +557,7 @@ const kg=g=>(g/1000).toFixed(2).replace(/\.?0+$/,'')||'0';
 const qtyLabel=(i,q,o)=>{if(i.u!=='g')return'× '+q;const w=o&&o.w&&o.w[i.id];if(w&&w.length)return kg(q)+' kg weighed'+(w.length>1?' ('+w.map(kg).join(' + ')+')':'');return q+' g'+(o&&o.q&&o.q[i.id]?' (estimate)':'')};
 
 /* ---------- tabs ---------- */
-const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['grab','Grab food'],['tools','Trip tools'],['files','Files'],['info','Info']];
+const TABS=[['trip','Trip plan'],['tickets','Bookings'],['costs','Costs by family'],['people','People & rooms'],['activities','Activities'],['transport','Transport'],['harris','HARRIS Resort'],['barelang','Barelang Seafood'],['grab','Grab food'],['citra','Citra Kebun'],['tools','Trip tools'],['files','Files'],['info','Info']];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
 function go(t){if(!TABS.some(x=>x[0]===t))t='trip';$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{history.replaceState(null,'','#'+t)}catch(e){}}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);scrollTo(0,0)}};
@@ -823,9 +827,9 @@ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.tar
 <script>
 (()=>{
 const IC={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 4.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',car:'<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><path d="M7 18h.01M17 18h.01"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.6"/>',utensils:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8a2 2 0 0 1-2 2M17 3c-2 2-2.5 5-2.5 8H17v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',phone:'<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 12l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',ship:'<path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M5 14l1-6h12l1 6zM12 8V4h3"/>'};
-IC.bag='<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
+IC.leaf='<path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>';IC.bag='<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>';IC.ticket='<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>';
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',grab:'bag',tools:'list',files:'file',info:'info'};
+const TI={tickets:'ticket',trip:'map',costs:'pie',people:'users',activities:'bolt',transport:'car',harris:'bed',barelang:'utensils',grab:'bag',citra:'leaf',tools:'list',files:'file',info:'info'};
 $$('#tabs button').forEach(b=>{b.innerHTML=svg(TI[b.dataset.t])+'<span>'+b.textContent+'</span>'});
 Object.entries(TI).forEach(([t,k])=>{const h=$('#p-'+t+' > h2');if(h)h.innerHTML=`<span class="ic">${svg(k)}</span><span>${h.textContent}</span>`});
 $('.hero h1').insertAdjacentHTML('afterbegin',svg('ship'));
@@ -836,7 +840,7 @@ $('.hero .chips').insertAdjacentHTML('afterbegin',`<span class="chip pulse">${sv
 const di=dd<0?0:Math.min(dd,4),big=dd<0?-dd:dd<=4?dd+1:'✓',lab=dd<0?(-dd===1?'day to go':'days to go'):dd<=4?'of 5 days':'home';
 const title=dd<0?'Then: '+DAYS[0].d+' · '+DAYS[0].t:dd<=4?'Today: '+DAYS[dd].d+' · '+DAYS[dd].t:'Welcome home!';
 const evs=dd>4?'':DAYS[di].e.slice(dd<0?1:0,dd<0?4:3).map(e=>`<li>${esc(e[0])}: ${esc(e[1])}</li>`).join('');
-const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['grab','bag','Order Grab food'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
+const Q=[['tickets','ticket','Bookings'],['barelang','utensils','Order seafood'],['grab','bag','Order Grab food'],['citra','leaf','Citra Kebun menu'],['costs','pie','Costs by family'],['activities','bolt','Activities'],['harris','bed','Resort'],['files','file','Menus & files'],['tools','clock','Prayer times']];
 $('#p-trip > h2').insertAdjacentHTML('afterend',`<div id="dash"><div class="quick">${Q.map(q=>`<button class="q" data-go="${q[0]}"><span class="ic">${svg(q[1])}</span>${q[2]}</button>`).join('')}<a class="q" target="_blank" rel="noopener" href="https://wa.me/6282168280212"><span class="ic">${svg('phone')}</span>WhatsApp Devi</a><a class="q" target="_blank" rel="noopener" href="https://wa.me/6285363011991"><span class="ic">${svg('car')}</span>WhatsApp Donny</a></div></div>`);
 $('#dash').onclick=e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='plan')$('#copyPlan').click();else if(t.dataset.go==='fx')openFx();else{go(t.dataset.go);scrollTo({top:0,behavior:'smooth'})}};
 if(dd>=0&&dd<=4)$$('#days .day')[dd]?.classList.add('today');
@@ -869,7 +873,7 @@ const _go=go;go=function(t){_go(t);const nav=$('#tabs'),b=nav.querySelector('but
  $$('.panel.on .card,.panel.on .tile,.panel.on .day,.panel.on .q').forEach((el,i)=>{el.style.setProperty('--d',Math.min(i,10)*45+'ms');el.classList.remove('rv');void el.offsetWidth;el.classList.add('rv')});updateBar()};
 
 /* Malay / English */
-const BM={'Grab food':'Makanan Grab','Bookings':'Tempahan','Trip plan':'Rancangan perjalanan','Costs by family':'Kos mengikut keluarga','People & rooms':'Orang & bilik','Activities':'Aktiviti','Transport':'Pengangkutan','HARRIS Resort':'Resort HARRIS','Trip tools':'Alat perjalanan','Files':'Fail','Info':'Maklumat','Files & downloads':'Fail & muat turun','Info & updates':'Maklumat & kemas kini','Order seafood':'Pesan makanan laut','Resort':'Resort','Menus & files':'Menu & fail','Prayer times':'Waktu solat','Copy plan':'Salin pelan','Save order':'Simpan pesanan','Copy order':'Salin pesanan','Send by WhatsApp':'Hantar melalui WhatsApp','Send plan by WhatsApp':'Hantar pelan melalui WhatsApp','Send cost summary by WhatsApp':'Hantar ringkasan kos melalui WhatsApp','Text size':'Saiz teks','Easy read':'Mudah baca','Who pays what':'Siapa bayar apa','Packing checklist':'Senarai bawaan','Weather':'Cuaca','Money tips':'Tip wang','Emergency numbers':'Nombor kecemasan','Before you leave':'Sebelum bertolak','Prayer times · Batam':'Waktu solat · Batam','Room deposit paid by Abah':'Deposit bilik dibayar oleh Abah'};
+const BM={'Citra Kebun':'Citra Kebun','Grab food':'Makanan Grab','Bookings':'Tempahan','Trip plan':'Rancangan perjalanan','Costs by family':'Kos mengikut keluarga','People & rooms':'Orang & bilik','Activities':'Aktiviti','Transport':'Pengangkutan','HARRIS Resort':'Resort HARRIS','Trip tools':'Alat perjalanan','Files':'Fail','Info':'Maklumat','Files & downloads':'Fail & muat turun','Info & updates':'Maklumat & kemas kini','Order seafood':'Pesan makanan laut','Resort':'Resort','Menus & files':'Menu & fail','Prayer times':'Waktu solat','Copy plan':'Salin pelan','Save order':'Simpan pesanan','Copy order':'Salin pesanan','Send by WhatsApp':'Hantar melalui WhatsApp','Send plan by WhatsApp':'Hantar pelan melalui WhatsApp','Send cost summary by WhatsApp':'Hantar ringkasan kos melalui WhatsApp','Text size':'Saiz teks','Easy read':'Mudah baca','Who pays what':'Siapa bayar apa','Packing checklist':'Senarai bawaan','Weather':'Cuaca','Money tips':'Tip wang','Emergency numbers':'Nombor kecemasan','Before you leave':'Sebelum bertolak','Prayer times · Batam':'Waktu solat · Batam','Room deposit paid by Abah':'Deposit bilik dibayar oleh Abah'};
 const BMR=Object.fromEntries(Object.entries(BM).map(([a,b])=>[b,a]));
 function applyLang(bm){const M=bm?BM:BMR;$$('#tabs span,h2 > span:last-child,.q,h3,.card button,.btn,.zoom span,.zoom button').forEach(el=>{const node=[...el.childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(!node)return;const k=node.textContent.trim();if(M[k])node.textContent=node.textContent.replace(k,M[k])});
  $('#lang').textContent=bm?'EN':'BM';document.documentElement.lang=bm?'ms':'en';ls.set('bm',bm)}
@@ -1100,7 +1104,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v30 · 24 Nov 2026';
+ const V='v32 · 24 Nov 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1274,6 +1278,57 @@ root.addEventListener('change',e=>{const t=e.target,r=root._r;
  if(t.id==='gBuf'){S.buf=+t.value;save();render()}
  if(t.id==='gWho'){S.who=t.value;save()}});
 render();setInterval(()=>{if(!root.contains(document.activeElement))render()},60000);
+})();
+</script>
+<style>#citraRoot .card{margin-bottom:12px}#citraRoot details{border-top:1px solid #e6eef0;padding:6px 0}#citraRoot summary{font-weight:800;cursor:pointer;padding:6px 0;color:#0a4655}#citraRoot .ga input,#citraRoot .ga textarea{font:16px system-ui;padding:7px 9px;border:1px solid #cfd9db;border-radius:10px;margin:3px 3px 3px 0;max-width:100%;width:100%;box-sizing:border-box}#citraRoot .gq b{min-width:34px}#citraRoot .kgn{font-size:11px;color:#d9541e;font-weight:700}</style>
+<script>
+(function(){
+const K=x=>x*1000,root=document.getElementById('citraRoot');
+const I=(n,p,d,kg)=>({n,p:K(p),d:d||'',kg:!!kg});
+const C=[
+['Fish · price per kg',[I('Kakap merah',360,'Per kg · weighed fresh',1),I('Kakap putih',310,'Per kg',1),I('Kerapu hitam',360,'Per kg',1),I('Kerapu merah',580,'Per kg',1)],'Cooking styles: steam Nyonya, kari, Teo Chew, Hongkong, Thai, tauco, asam pedas, asam manis, goreng Thai, saos tiram, masak jahe, sup. Tell them in the note box.'],
+['Live seafood · per kg, cooking included',[I('Kepiting (mud crab)',495,'Per kg · cooked your way',1),I('Ranjungan (blue crab)',310,'Per kg · cooked your way',1),I('Udang (live prawn)',360,'Per kg · cooked your way',1)],'Crab styles: lada hitam, kecap kampung, bihun, telur asin, kari soun, mentega, bubur, steam. Prawn: steam, lada hitam, asam pedas, sup kemangi, goreng bawang, sup herbal, mabok kering.'],
+['Chicken & duck',[I('Ayam telur asin',75),I('Ayam goreng bawang',65),I('Ayam mentega',65),I('Ayam nestum',65),I('Ayam kecap jahe',65),I('Ayam lada hitam',65),I('Ayam sambal matah',65),I('Ayam serundeng',65),I('Ayam kari',65),I('Ayam goreng terasi',65),I('Ayam kong pau',65),I('Ayam kuruyuk',65),I('Ayam bakar',65),I('Ayam mongolia',65),I('Ayam kecap',65),I('Ayam sambal',65),I('Ayam kampung goreng bawang',90,'Half portion'),I('Ayam kampung betutu',250,'Whole · promo poster'),I('Ayam panggang Citra',150,'Roast chicken, whole'),I('Bebek panggang (Peking duck)',265)]],
+['Prawn dishes',[I('Udang telur asin',140),I('Udang nestum',130),I('Udang mentega',130),I('Udang tepung',120),I('Udang mongolian',130),I('Udang sambal dower',130),I('Udang saos tiram',120),I('Udang asam manis',130),I('Udang salad',130)]],
+['Squid (sotong)',[I('Sotong telur asin',100),I('Sotong goreng tepung',85),I('Sotong kecap pedas',95),I('Sotong sambal',95),I('Sotong asam manis',95),I('Sotong steam Thailand (small)',95),I('Sotong bumbu bakar',95),I('Sotong bakar',95),I('Baby cumi goreng asam',110),I('Baby cumi cabe rawit',110),I('Baby cumi sambal',110)]],
+['Beef',[I('Sapi lada hitam',120),I('Sapi mongolian',120),I('Sapi sambal',120),I('Sapi masak jahe',120)]],
+['Tofu & egg',[I('Sapo kari tahu',65),I('Sapo tahu',65),I('Tahu hot plate',45),I('Home style tofu',55),I('Caipo tofu',55),I('Tahu jamur',45),I('Tahu goreng saos Thai',45),I('Fuyunghai',45),I('Telur dadar bombai',35),I('Telur dadar polos',25),I('Telur dadar pare',35),I('Telur caipo',35),I('Telur dadar udang',45),I('Telur masak tomat',35)]],
+['Vegetables',[I('Capcai',45),I('Brokoli',45),I('Brokoli jamur',50),I('Brokoli seafood',60),I('Tauge ikan asin',35),I('Baby kailan bawang putih',35),I('Baby kailan jamur',40),I('Baby kailan seafood',50),I('Poileng polos',40),I('Poileng 3 telur',50),I('Poileng seafood',60),I('Sayur 3 macam',45),I('Gulai daun ubi',35),I('Cah kangkung',35),I('Kangkung terasi',40),I('Sawi minyak',35),I('Sawi minyak oyster',40),I('Okra terasi',40),I('Buncis terasi',40),I('Pare tumis telur',35)]],
+['Soup',[I('Sup tomyum',75),I('Sup ayam',55),I('Sup tahu sayur asin',55),I('Sup hepio seafood',65),I('Sup telur',35),I('Sup steamboat seafood',220),I('Sup sirip ikan',400)]],
+['Steamboat & shellfish',[I('Steamboat & BBQ',360,'As written on the menu: confirm what is included'),I('Gong gong',50),I('Kerang tumpah',200),I('Kerang tumpah komplit',530)]],
+['Rice & noodles',[I('Nasi goreng seafood',28),I('Nasi goreng nanas',35),I('Nasi goreng bilis',25),I('Nasi goreng ikan asin',30),I('Nasi goreng kepiting',50),I('Nasi goreng Yang Chou',35),I('Nasi goreng XO',28),I('Nasi goreng kampung',30),I('Kwetiau seafood',33),I('Bihun seafood',33),I('Mie goreng seafood',33),I('Ayam penyet',33),I('Ayam geprek',33),I('Ayam bakar (nasi)',33),I('Soto ayam',28)]],
+['Vegetarian',[I('Steamboat vege',180),I('Daging vege',55),I('Sop vege',45),I('Kari vege',65),I('Capcai vege',45),I('Bihun vege',30),I('Mie goreng vege',30),I('Nasi goreng vege',20)]],
+['Snacks',[I('Tekwan (fish ball soup)',28),I('Pempek',28),I('Sate ayam',55),I('Kentang goreng',35),I('Nugget goreng',25),I('Sosis goreng',25),I('Enoki telur asin',35),I('Enoki goreng tepung',25),I('Kue talas',55),I('Udang kulit tahu',75),I('Bakwan jagung',30),I('Ubi goreng',20),I('Yu cakue mayones',50)]],
+['Drinks',[I('Teh tarik kebun',18),I('Jus jambu kebun',22),I('Milo iced tea',18),I('Kelapa muda',20),I('Kelapa pandan',30),I('Jus Kendondong',30),I('Orange juice',30),I('Jus semangka',22),I('Jus alpukat',22),I('Jus buah naga',22),I('Jus sirsak',22),I('Jus mangga',22),I('Es bandung',18),I('Es lemon jahe',20),I('Es lemon tea',20),I('Es jeruk manis',20),I('Es jeruk nipis',20),I('Es milo susu',18),I('Es kopi susu',15),I('Es kopi O',12),I('Teh obeng',8),I('Teh tawar',8),I('Kopi O (hot)',8),I('Kopi susu (hot)',12),I('Teh O (hot)',8),I('Milo susu (hot)',15),I('Wedang jahe (hot)',10),I('Lemon tea (hot)',18),I('Coca-Cola',15),I('Sprite',15),I('Fanta',15),I('Pocari Sweet',15),I('Soya kaleng',15),I('Soya botol',20),I('Teh bunga',15),I('Susu beruang',20),I('Red Bull',20),I('Pokka green tea',20),I('Pokka jasmine / lemon / lychee / honey',15),I('Florida',10),I('Aqua',7),I('Sanford',7),I('Teh sejuk',8)]]
+];
+const def={cart:{},who:'',note:'',promo:true,open:{}};
+let S=Object.assign({},def,ls.get('citra',{}));const save=()=>ls.set('citra',S);
+const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
+function render(){
+ let tot=0,cnt=0;const lines=[];
+ let h=`<div class="card"><h3>Citra Kebun Wisata · restaurant</h3><ul class="pts"><li>Eating here on the garden-harvest day</li><li>Sungai Lekop, Sagulung, Batu Aji</li><li>Grilled (bakaran) dishes take at least 20 minutes</li><li>Promo poster: DISC 15%, 9 Oct to 31 Dec 2026 (confirm at the counter)</li><li>Prices come from the menu photos; handwritten changes were used. Tax and service are not shown</li></ul>
+ <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/6287796880718">WhatsApp the restaurant</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.instagram.com/citrakebun_wisata">Instagram</a></div>
+ <div class="ga" style="margin-top:8px"><input id="cWho" placeholder="Order for (e.g. Abah's table)" value="${e2(S.who)}"><input id="cNote" placeholder="Cooking styles, spice level, allergies" value="${e2(S.note)}"></div></div><div class="card">`;
+ C.forEach(c=>{h+=`<details data-c="${e2(c[0])}"${S.open[c[0]]?' open':''}><summary>${e2(c[0])}</summary>${c[2]?`<p class="small">${e2(c[2])}</p>`:''}`;
+  c[1].forEach((it,ix)=>{const k=c[0]+'|'+ix,q=S.cart[k]||0,line=q*it.p;if(q){tot+=line;cnt++;lines.push((it.kg?q+' kg ':q+' × ')+it.n+' ('+Math.round(line/1000)+'k)')}
+   const step=it.kg?0.5:1;
+   h+=`<div class="gi"><div class="n">${e2(it.n)}${it.d?`<small>${e2(it.d)}</small>`:''}</div><div class="p">${Math.round(it.p/1000)}k${it.kg?'<span class="kgn">/kg</span>':''}<small>S$${(it.p/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(k)}" data-d="${-step}" aria-label="Less">−</button><b>${q?(it.kg?q+'kg':q):''}</b><button data-q="${e2(k)}" data-d="${step}" aria-label="Add">+</button></div></div>`});
+  h+='</details>'});
+ const disc=S.promo?tot*0.15:0;
+ h+=`<label class="small" style="display:block;margin:10px 0"><input type="checkbox" id="cPromo"${S.promo?' checked':''}> Apply the 15% promo in the estimate</label>
+ <div class="gs"><div>${cnt?`<b>${cnt} dish${cnt>1?'es':''}</b> · ${money(tot)}${S.promo?`<br><small>after 15% promo about ${money(tot-disc)}</small>`:''}`:'Nothing added yet'}</div><div><button id="cCp"${cnt?'':' disabled'}>Copy order</button> <button class="ghost" id="cRs"${cnt?'':' disabled'}>Reset</button></div></div>
+ <p class="small mut" id="cMsg"></p><ul class="pts"><li>Fish, crab and prawn are priced per kg: set the kg now as an estimate, then change it after they are weighed</li><li>Estimate only: the restaurant bill is the final one</li></ul></div>`;
+ const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);root._l=lines;root._t=tot;root._d=disc}
+root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;save()}},true);
+root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.q){const k=t.dataset.q;let v=Math.round(((S.cart[k]||0)+(+t.dataset.d))*2)/2;if(v<=0)delete S.cart[k];else S.cart[k]=v;save();render();return}
+ if(t.id==='cRs'){S.cart={};save();render();return}
+ if(t.id==='cCp'){const x='Citra Kebun Resto\n'+(S.who?'For: '+S.who+'\n':'')+root._l.join('\n')+(S.note?'\nNote: '+S.note:'')+'\nSubtotal about '+money(root._t)+(S.promo?'\nAfter 15% promo about '+money(root._t-root._d):'');
+  const done=()=>{const m=document.getElementById('cMsg');if(m)m.textContent='Copied ✓ Paste it into WhatsApp'};
+  (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(done,()=>{window.prompt('Copy this order:',x)})}});
+root.addEventListener('change',e=>{const t=e.target;if(t.id==='cWho'){S.who=t.value;save()}if(t.id==='cNote'){S.note=t.value;save()}if(t.id==='cPromo'){S.promo=t.checked;save();render()}});
+render();
 })();
 </script>
 </body>
