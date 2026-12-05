@@ -1135,7 +1135,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v51 · 6 Dec 2026';
+ const V='v52 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1696,12 +1696,13 @@ function render(){
  if(S.pk){h+=`<input id="gRq" type="search" placeholder="Search restaurants (e.g. chicken, noodles, tea)" value="${e2(S.rq||'')}"><div class="gc gk gks"><button data-k="" class="${S.kind?'':'on'}">All</button>${KS.map(k=>`<button data-k="${k}" class="${S.kind===k?'on':''}">${k} <small class="kd">${R.filter(x=>kd(x)===k).length}</small></button>`).join('')}</div><div class="gl">${KS.filter(k=>!S.kind||S.kind===k).map(k=>`<div class="gh">${k}</div>`+R.filter(x=>kd(x)===k).map(x=>`<button data-r="${x.id}" data-s="${e2((x.name+' '+(x.tag||'')+' '+kd(x)).toLowerCase())}" class="gr${x.id===r.id?' on':''}"><b>${gn(x)}</b><small>${e2(x.tag||'')}${x.rate?' · ★ '+x.rate:''}</small></button>`).join('')).join('')}<button data-r="__new" class="gr gadd">＋ Add a restaurant</button></div>`}
  h+='</div>';
  const cart=S.cart[r.id]||{};let tot=0,cnt=0;const lines=[];
- h+=`<div class="card"><h3>${e2(r.name)}</h3><p class="small">${e2(r.tag||'')}${r.rate?' · ★ '+r.rate:''} · about ${mins} min · fee ${money(r.fee||0)}<br>${e2(r.note||'')}</p>${r.hl?`<p class="hl hl-${r.hl[0]}"><b>${r.hl[0]==='ok'?'Halal':r.hl[0]==='part'?'Halal: partly confirmed':'Halal: not confirmed'}</b> · ${e2(r.hl[1])}</p>`:'<p class="small"><b>Halal status is not shown, so check it on Grab before ordering.</b></p>'}
+ const nts=String(r.note||'').split(/(?<=\.)\s+/).filter(Boolean);
+ h+=`<div class="card gres"><div class="gkd">${e2(kd(r))}</div><h3>${e2(r.name)}</h3>${r.tag?`<p class="gtag">${e2(r.tag)}</p>`:''}<div class="gmeta">${r.rate?`<span>★ ${e2(r.rate)}</span>`:''}<span>about ${mins} min</span><span>Fee ${money(r.fee||0)}</span>${r.hl&&r.hl[0]==='ok'?'<span class="gh-ok">Halal</span>':''}</div>${nts.length?`<ul class="pts gnote">${nts.map(x=>`<li>${e2(x)}</li>`).join('')}</ul>`:''}${r.hl?`<p class="hl hl-${r.hl[0]}">${r.hl[0]==='ok'?'':'<b>'+(r.hl[0]==='part'?'Halal: partly confirmed':'Halal: not confirmed')+'</b> · '}${e2(r.hl[1])}</p>`:'<p class="small"><b>Halal status is not shown, so check it on Grab before ordering.</b></p>'}
  <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="${e2(linkOf(r))}">Open in Grab · order here</a></div>
  <p class="small mut">Tap the button to open this restaurant in the Grab app. Check the delivery address is HARRIS before paying.</p>
  <div class="gc" style="margin-top:8px">${FAMS.map(f=>`<button data-who="${e2(f.name)}" class="${S.who===f.name?'on':''}">${e2(f.name)}</button>`).join('')}</div>
  <div class="ga"><input id="gWho" placeholder="Order for (family or person)" value="${e2(S.who||'')}"><input id="gQ" type="search" placeholder="Search this menu (e.g. ramen, salmon)" value="${e2(S.q||'')}"></div>`;
- r.cats.forEach(c=>{h+=`<details data-c="${e2(r.id+c[0])}"${S.open[r.id+c[0]]?' open':''}><summary>${e2(c[0])}</summary>`;
+ r.cats.forEach(c=>{h+=`<details data-c="${e2(r.id+c[0])}"${S.open[r.id+c[0]]?' open':''}><summary>${e2(c[0])}<span class="gct">${c[1].length}</span></summary>`;
   c[1].forEach((it,ix)=>{const k=c[0]+'|'+ix,q=cart[k]||0;if(q){tot+=q*it.p;cnt+=q;lines.push(q+' × '+it.n+' ('+Math.round(q*it.p/1000)+'k)')}
    const im=imgU(r,it);h+=`<div class="gi" data-s="${e2((it.n+' '+(it.d||'')).toLowerCase())}">${im?`<img class="gim" src="${e2(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="n">${e2(it.n)}${it.d?`<small>${e2(it.d)}</small>`:''}</div><div class="p">${it.w?`<s>${Math.round(it.w/1000)}k</s>`:''}${Math.round(it.p/1000)}k<small>S$${(it.p/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(k)}" data-d="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(k)}" data-d="1" aria-label="Add">+</button></div></div>`});
   h+='</details>'});
@@ -1907,6 +1908,64 @@ body[data-t=trip],body[data-t=tickets],body[data-t=activities],body[data-t=costs
 #lxseg{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 #bnav>div{max-width:640px}
 }
+
+/* ===== food screens ===== */
+#grabRoot .card,#irdRoot .card,#citraRoot .card,#p-barelang .card{margin-bottom:16px}
+.gres{padding:22px 20px 18px!important}
+.gkd{font:700 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.gres h3{font:600 26px/1.2 var(--serif);margin:6px 0 4px}
+.gtag{margin:0 0 12px;color:var(--mut);font-size:15px}
+.gmeta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.gmeta span{background:#f6f1e7;border:1px solid #eadfca;border-radius:99px;padding:5px 12px;font:650 13px system-ui;color:var(--deep)}
+.gmeta .gh-ok{background:#e4f3e8;border-color:#bfe0c9;color:#1d6b3a}
+.gnote{margin:0 0 12px;padding-left:18px;color:#5b6d73;font-size:14px}.gnote li{margin:3px 0}
+.gres .hl{background:none!important;padding:0!important;color:#6f8086!important;font-size:12.5px}
+.gres .btn{padding:14px 22px;font-size:16px}
+#grabRoot .gcur{background:#fffdf8;border:1px solid #e1d5bb;border-radius:20px;padding:14px 16px;box-shadow:var(--lsh)}
+#grabRoot .gcur b{font:600 18px var(--serif);color:var(--deep)}
+#grabRoot .gar{color:var(--gold)}
+#grabRoot .gh{background:transparent;color:var(--gold);letter-spacing:.14em}
+#grabRoot .gr{border-bottom:1px solid #f0e8d6}
+#grabRoot .gr.on{background:#f6ecd9;box-shadow:inset 3px 0 0 var(--gold)}
+.gc button{background:#fffdf8!important;border:1px solid #e1d5bb!important;color:var(--deep)!important;font-weight:650}
+.gc button.on,#grabRoot .gc button.on{background:var(--deep)!important;color:#fff!important;border-color:var(--deep)!important}
+.btn:not(.wa):not(.ghost){background:var(--deep);color:#fff;border:0;box-shadow:0 10px 22px -12px rgba(8,47,56,.7)}
+.btn.ghost,a.btn.ghost{background:transparent;border:1.5px solid var(--deep);color:var(--deep)}
+/* menu accordions */
+#grabRoot details,#irdRoot details,#citraRoot details{border:1px solid #efe6d3!important;border-radius:20px;background:#fff;margin:0 0 10px;padding:0 16px!important;box-shadow:var(--lsh)}
+#grabRoot summary,#irdRoot summary,#citraRoot summary{display:flex;align-items:center;gap:10px;padding:16px 0!important;font:600 18px var(--serif)!important;color:var(--deep)!important}
+#grabRoot summary::before,#irdRoot summary::before,#citraRoot summary::before{content:none!important}
+#grabRoot summary::after,#irdRoot summary::after,#citraRoot summary::after{content:'+';margin-left:auto;color:var(--gold);font:300 26px/1 system-ui}
+#grabRoot details[open]>summary::after,#irdRoot details[open]>summary::after,#citraRoot details[open]>summary::after{content:'\2013'}
+.gct{background:#f6ecd9;color:#7a5a22;border-radius:99px;font:700 12px system-ui;padding:2px 9px}
+/* item rows */
+.gi{display:grid!important;grid-template-columns:auto 1fr auto;column-gap:14px;row-gap:8px;align-items:center;padding:14px 0!important;border-bottom:1px solid #f0e8d6!important}
+.gi:last-child{border-bottom:0!important}
+.gim{grid-column:1;grid-row:1/span 2;width:72px!important;height:72px!important;border-radius:16px!important}
+.gi .n{grid-column:2;grid-row:1;font-weight:650;color:var(--deep);line-height:1.3}
+.gi .n small{margin-top:3px;line-height:1.35}
+.gi .p{grid-column:3;grid-row:1;color:var(--deep);font:700 16px system-ui}
+.gi .p s{color:#9aa8ac;font-weight:500;margin-right:6px;font-size:13px}
+.gi .gq{grid-column:2/4;grid-row:2;justify-self:end;background:#f6f1e7;border-radius:99px;padding:3px}
+.gq button{width:34px!important;height:34px!important;border:0!important;background:#fff!important;box-shadow:0 1px 3px #0002;color:var(--deep)!important}
+.gq.has button:last-child{background:var(--deep)!important;color:#fff!important}
+.gq b{min-width:26px!important}
+.gi .gq{display:inline-flex!important;width:auto!important;flex:none!important;gap:4px;align-items:center}
+/* cart bar */
+.gs{bottom:calc(80px + env(safe-area-inset-bottom))!important;padding:14px 18px!important;border-radius:22px!important;background:linear-gradient(135deg,#082f38,#0b4a57)!important;box-shadow:0 18px 40px -16px rgba(8,47,56,.8)!important;z-index:20}
+.gs button{background:linear-gradient(135deg,#b8914f,#d4b077)!important;color:#fff!important}.gs button.ghost{background:rgba(255,255,255,.14)!important}
+/* seafood */
+#p-barelang .sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#p-barelang .sub button{border:1px solid #e1d5bb;background:#fffdf8;border-radius:99px;padding:9px 16px;font:650 14px system-ui;color:var(--deep)}
+#p-barelang .sub button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+#p-barelang .cat{font:600 19px var(--serif);color:var(--deep);background:transparent!important;padding:18px 4px 8px;border:0}
+#p-barelang .catimg{border-radius:20px;box-shadow:var(--lsh)}
+#p-barelang .it{background:#fff;border:1px solid #efe6d3;border-radius:20px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--lsh);display:flex;align-items:center;gap:12px}
+#p-barelang .it .th{width:60px;height:60px;border-radius:14px;object-fit:cover}
+#p-barelang .it .nm{font-weight:650;color:var(--deep)}
+#p-barelang .st button{width:34px;height:34px;border-radius:50%;border:0;background:var(--deep);color:#fff}
+#p-barelang .card.pkg{border-radius:22px}
+#p-barelang .banner{border-radius:24px;box-shadow:var(--lsh)}
 @media print{#bnav,#lxbar{display:none!important}}
 </style>
 <script>
