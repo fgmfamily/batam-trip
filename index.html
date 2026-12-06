@@ -1130,7 +1130,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v59 · 6 Dec 2026';
+ const V='v60 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2176,6 +2176,7 @@ body,body[data-t]{--pw:1120px!important}
 .spamt{display:flex;gap:8px;align-items:center}.spamt input{font-size:1.4rem;font-weight:600}
 .spcur{display:flex;gap:4px;flex:none}.spcur button{border:1px solid #d9d2c0;background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
 .spcc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.spli{margin:10px 0}.spli>b{display:block;margin-bottom:4px}.spl{display:flex;gap:6px;align-items:center}#spSheet .spl input{margin:3px 0;padding:9px 10px;font-size:.9rem}#spSheet .spl input:first-child{width:auto;flex:1;min-width:0}#spSheet .spl input:nth-child(2){width:92px;flex:none;text-align:right}.spl button{border:0;background:#f1ede2;border-radius:50%;width:28px;height:28px;flex:none;cursor:pointer;box-shadow:none!important;color:var(--ink)}
 .spsave{width:100%;margin-top:10px}.spdel{display:block;margin:6px auto 0;color:#a33}
 input.bad{border-color:#c33!important}
 body.spopen{overflow:hidden}
@@ -2281,7 +2282,7 @@ function render(){
  <div class="spact"><button class="btn" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Scan receipt<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label></div>`;
  if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
  else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
-  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${S.code&&x.by?' · '+esc(x.by):''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
+  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
   h+=`<div class="sptools"><button class="lnk" id="spCopy">Copy summary</button></div>`}
  h+=shareHtml()+'</div>';
  root.innerHTML=h;
@@ -2302,46 +2303,54 @@ function shareHtml(){
 }
 /* ---------- sheet ---------- */
 const sh=document.createElement('div');sh.id='spSheet';sh.className='spo';sh.hidden=true;document.body.appendChild(sh);
-function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',scan:'',img:''},x||{});
+function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',scan:'',img:'',li:[]},x||{});E.li=(E.li||[]).map(i=>({n:i.n,a:i.a}));
  if(x&&x.id){E.amt=x.cur==='SGD'?String(x.oa):String(Math.round(x.a));E.img=IMG(x.id)}
  drawSheet();sh.hidden=false;document.body.classList.add('spopen')}
 function closeSheet(){sh.hidden=true;E=null;document.body.classList.remove('spopen')}
 function drawSheet(){const ed=!!E.id;
  sh.innerHTML=`<div class="spbox" role="dialog"><div class="hrow"><h3>${ed?'Edit spending':E.scan!==''&&E.img?'Receipt':'Add spending'}</h3><button class="spx" data-x="1" aria-label="Close">×</button></div>
  ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
+ ${E.li&&E.li.length?`<div class="spli"><b>Items on receipt</b>${E.li.map((i,k)=>`<div class="spl"><input data-ln="${k}" value="${esc(i.n)}"><input data-la="${k}" inputmode="decimal" value="${esc(i.a)}"><button data-lx="${k}" aria-label="Remove line">×</button></div>`).join('')}<button class="lnk" data-lsum="1">Total = sum of lines</button></div>`:''}
  <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
  <div class="spcc">${CATS.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
  <input id="spN" placeholder="What was it? (e.g. lunch at mall)" value="${esc(E.n)}"><input id="spD" type="date" value="${esc(E.d)}">
  <button class="btn spsave" data-save="1">${ed?'Save changes':'Add to my spending'}</button>${ed?'<button class="lnk spdel" data-del="1">Delete this item</button>':''}
  <p class="note2">Counted in your trip total. Saved only on this phone.</p></div>`}
+sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.ln!==undefined)E.li[t.dataset.ln].n=t.value;if(t.dataset.la!==undefined)E.li[t.dataset.la].a=parseFloat(String(t.value).replace(/,/g,''))||0});
 sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===sh){closeSheet();return}if(!t)return;
  if(t.dataset.x){closeSheet();return}
+ if(t.dataset.lx!==undefined){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.li.splice(+t.dataset.lx,1);drawSheet();return}
+ if(t.dataset.lsum){E.n=document.getElementById('spN').value;E.amt=String(E.li.reduce((q,i)=>q+(+i.a||0),0));drawSheet();return}
  if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
  if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
  if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
  if(t.dataset.save){const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
-  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',s:E.img?'r':'m'};
+  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',s:E.img?'r':'m'};const lis=(E.li||[]).filter(i=>i.n&&i.a>0);if(lis.length)it.li=lis;
   S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img);save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
 /* ---------- receipts ---------- */
-function parse(text){const t=String(text||'').replace(/\r/g,'');const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);const sg=/S\$|\bSGD\b/i.test(t);
+function parse(text){const t=String(text||'').replace(/\r/g,'');const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);let sg=/S\$|\bSGD\b/i.test(t)&&!/\bRp\b|\bIDR\b/i.test(t);let sg2=true;
  const numRe=/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{1,2})?)/g;
  const toNum=s=>{let x=String(s).replace(/\s/g,'');if(sg)return parseFloat(x.replace(/,/g,''));if(/[.,]\d{3}[.,]\d{2}$/.test(x))x=x.slice(0,-3);return parseInt(x.replace(/[.,]/g,''),10)};
  const nums=l=>[...l.matchAll(numRe)].map(m=>toNum(m[1])).filter(n=>n>0&&n<1e9);
  const key=/(grand\s*total|total\s*(?:bayar|pembayaran|payment|due)?|jumlah|amount\s*due|tagihan|total)/i;let cand=[];
  lines.forEach((l,i)=>{if(key.test(l)&&!/sub\s*-?total/i.test(l)){const m=nums(l);if(m.length)cand.push(...m);else if(lines[i+1])cand.push(...nums(lines[i+1]))}});
  let amt=cand.length?Math.max(...cand):0;if(!amt){const al=nums(t).filter(n=>n>=100||sg);amt=al.length?Math.max(...al):0}
+ if(sg&&amt>=100000)sg2=false;
+ const SKIP=/sub\s*-?total|^\W*total|grand|jumlah|tunai|cash|change|kembali|bayar|payment|paid|card|debit|credit|visa|master|qris|tel\b|phone|telp|date|tanggal|time|jam|no\.?\s|invoice|receipt|struk|order\s*(id|no)|table|meja|kasir|cashier|npwp|terima kasih|thank/i;
+ const items=[];
+ lines.forEach(l=>{if(SKIP.test(l))return;const m=l.match(/^(.*?[A-Za-z].*?)\s+(?:Rp\.?\s*|IDR\s*|S\$\s*)?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{1,2})?)\s*[A-Za-z]?\s*$/);if(!m)return;let a=toNum(m[2]);if(!(a>0)||a===amt&&items.length&&false)return;let n=m[1].replace(/^\s*\d+\s*[xX]\s+/,'').replace(/[\s.:\-_|]+$/,'').replace(/\s+(?:Rp\.?|IDR|S\$)$/i,'').trim();if(n.length<2||!/[A-Za-z]{2}/.test(n))return;items.push({n:n.slice(0,50),a:a})});
  const mer=lines.find(l=>/[A-Za-z]{3,}/.test(l)&&!/^\W*\d/.test(l)&&!/receipt|invoice|struk|tel|phone/i.test(l))||'';
- return{amt,cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
-window.__exParse=parse;
+ return{amt,items:items.slice(0,40),cur:(sg&&sg2)?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
+window.__exParse=parse;window.__spOpen=x=>openSheet(x);
 const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 function shrink(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:c.toDataURL('image/jpeg',q),canvas:c})};im.onerror=()=>no(new Error('img'));im.src=u})}
 async function scan(file){
  try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
   const big=await shrink(file,1600,.85);
   await loadT();const r=await Tesseract.recognize(big.canvas,'eng',{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone… '+Math.round(m.progress*100)+'%'}}});
-  const p=parse(r.data.text);if(!E)return;E.scan=p.amt?'Check the amount below before you add it. The photo is not uploaded.':'Could not find a total. Type the amount: the photo is still saved on this phone.';
-  if(p.amt){E.amt=String(p.amt);E.cur=p.cur}if(p.merchant)E.n=p.merchant;drawSheet()
+  const p=parse(r.data.text);if(!E)return;E.scan=p.amt?(p.items.length?p.items.length+' lines found. Check the lines and total below. The photo is not uploaded.':'Check the amount below before you add it. The photo is not uploaded.'):'Could not find a total. Type the amount: the photo is still saved on this phone.';
+  E.li=p.items;if(p.items.length){const sm=p.items.reduce((q,i)=>q+i.a,0);if(!p.amt||sm<=p.amt*1.5)p.amt=p.amt||sm}if(p.amt){E.amt=String(p.amt);E.cur=p.cur}if(p.merchant)E.n=p.merchant;drawSheet()
  }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Type the amount: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
 /* ---------- sharing (encrypted) ---------- */
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -2368,7 +2377,7 @@ root.addEventListener('click',async e=>{const t=e.target.closest('button,label')
  if(t.dataset.add){openSheet();return}
  if(t.dataset.e){openSheet(S.items[t.dataset.e]);return}
  if(t.dataset.f!==undefined){flt=t.dataset.f;render();return}
- if(t.id==='spCopy'){const all=live().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const tx='My Batam trip spending\n'+all.map(x=>dl(x.d)+' · '+(x.n||CM[x.c][1])+' · '+idr(x.a)).join('\n')+'\nTotal: '+idr(all.reduce((s,x)=>s+x.a,0))+' ('+sgd(all.reduce((s,x)=>s+x.a,0))+')';(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy summary',1400)},()=>window.prompt('Copy this:',tx));return}
+ if(t.id==='spCopy'){const all=live().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const tx='My Batam trip spending\n'+all.map(x=>dl(x.d)+' · '+(x.n||CM[x.c][1])+' · '+idr(x.a)+(x.li?'\n'+x.li.map(i=>'   - '+i.n+' '+i.a).join('\n'):'')).join('\n')+'\nTotal: '+idr(all.reduce((s,x)=>s+x.a,0))+' ('+sgd(all.reduce((s,x)=>s+x.a,0))+')';(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy summary',1400)},()=>window.prompt('Copy this:',tx));return}
  if(t.id==='spMk'){const nm=document.getElementById('spName').value.trim();await start(mkcode(),nm);return}
  if(t.id==='spJb'){const c=norm(document.getElementById('spJoin').value),m=document.getElementById('spJm');if(c.length!==16){m.textContent='The code has 16 letters and numbers.';return}m.textContent='Joining…';await start(c,document.getElementById('spName').value.trim()||S.name);return}
  if(t.id==='spStop'){S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
