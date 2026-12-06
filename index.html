@@ -741,7 +741,7 @@ const RS=[
 ['Drinks · juices (nourishing) · 55k',[['Orange','55',''],['Watermelon','55',''],['Dragon fruit','55',''],['Mango','55',''],['Green apple','55',''],['Coconut stamp','55',''],['Dragon sweet','55',''],['Freeze busy','55',''],['Passion kiwi plunge','55','']]],
 ['Drinks · other',[['Kombucha','55',''],['Flavoured syrup add-on (creamy, fruity or aromatic)','25','']]]
 ];
-function renderHC(){$('#hcMenu').innerHTML=`<h3>Rocksalt bar &amp; grill</h3><div class="rsorder"><div><b>Order to your room</b><span>Call reception and ask to be connected to Rocksalt. They send the food to your room.</span></div><a class="btn sm" href="tel:+627784091111">Call reception</a></div><div class="chips2"><span>Prices in thousand rupiah, nett (tax and service included)</span><span class="warn">Halal not shown: ask the staff about pork, lard, wine</span><span>Alcohol and wine list: in the PDF only</span></div>`+RS.map(([t,it])=>`<details><summary><b>${esc(t)}</b> <span class="mut small">(${it.length})</span></summary><table><tbody>${it.map(([n,pr,d])=>`<tr><td>${esc(n)}${d?`<br><small class="mut">${esc(d)}</small>`:''}</td><td class="r">${pr&&String(pr).trim()?rpt(+pr*1000)+'<br><span class="sgd">'+sg(+pr*1000)+'</span>':''}</td></tr>`).join('')}</tbody></table></details>`).join('')+`<div class="btns noprint" style="margin-top:10px"><a class="btn ghost" href="files/HBRL-rocksalt-2024.pdf" target="_blank" rel="noopener">Open the full Rocksalt menu (PDF)</a></div>`}
+function renderHC(){$('#hcMenu').innerHTML=`<h3>Rocksalt bar &amp; grill</h3><div class="rsorder"><div><b>Order to your room</b><span>Call reception and ask to be connected to Rocksalt. They send the food to your room.</span></div><a class="btn sm" href="tel:+627784091111">Call reception</a></div><div class="chips2"><span>Prices in thousand rupiah, nett (tax and service included)</span><span class="warn">Halal not shown: ask the staff about pork, lard, wine</span><span>Alcohol and wine list: in the PDF only</span></div>`+`<div class="btns noprint" style="margin-top:12px"><button class="btn" onclick="__irdShow('rs');go('ird');scrollTo(0,0)">Open the menu and plan an order</button><a class="btn ghost" href="files/HBRL-rocksalt-2024.pdf" target="_blank" rel="noopener">Full menu (PDF)</a></div>`}
 renderHC();const _rf4=refresh;refresh=function(){_rf4();renderHC()};
 /* ---- extras: prayer times, payments, packing, budget, share, easy-read ---- */
 const SOLAT=[['Wed 9 Dec','04:33','06:20','11:59','15:23','18:01','19:15'],['Thu 10 Dec','04:34','06:20','12:00','15:24','18:01','19:15'],['Fri 11 Dec','04:34','06:21','12:00','15:24','18:02','19:16'],['Sat 12 Dec','04:34','06:21','12:01','15:25','18:02','19:16'],['Sun 13 Dec','04:35','06:22','12:01','15:25','18:03','19:17']];
@@ -1130,7 +1130,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v58 · 6 Dec 2026';
+ const V='v59 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1202,7 +1202,7 @@ const _r=renderCosts;
 const M=n=>n>=1e6?(Math.round(n/1e4)/100)+'m':Math.round(n/1e3)+'k',S=n=>'S$'+Math.round(n/FX.rate).toLocaleString('en-US'),amt=n=>'<div class="am">'+S(n)+'<span>'+M(n)+'</span></div>';
 const G=[['Pay Abah',['rdp']],['Pay at the resort on 9 Dec · room',['room']],['Already booked',['ferry','drv']],['On the spot / at check-out',['xn','bf','act','cafe','food']]];
 let busy=false,okMsg='';
-window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),paid2:ls.get('sh.paid2',{}),pack:ls.get('sh.pack',{}),picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
+window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),paid2:ls.get('sh.paid2',{}),pack:ls.get('sh.pack',{}),ex:window.__exBlob||null,picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
 function allPaid(){const out={};[ls.get('cpaid',{}),...PLANS.map(d=>d&&d.paid)].forEach(m=>{if(!m)return;for(const k in m){const e=m[k];if(e&&(!out[k]||(e.t||0)>(out[k].t||0)))out[k]=e}});return out}
 function syncPaid(){const m=allPaid(),j=JSON.stringify(m);ls.set('cpaid',m);
  if(DB&&UID&&!busy&&j!==ls.get('cpaidPushed','')){busy=true;
@@ -1772,29 +1772,33 @@ render();setInterval(()=>{if(!root.contains(document.activeElement))render()},60
 const root=document.getElementById('irdRoot');
 const e2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const D=['Wed 9 Dec','Thu 10 Dec','Fri 11 Dec','Sat 12 Dec','Sun 13 Dec'],M=['Lunch','Dinner','Snack','Late night','Breakfast extra'];
-const def={fam:'C',day:D[0],meal:'Dinner',carts:{},open:{},note:{}};
+const def={fam:'C',day:D[0],meal:'Dinner',carts:{},open:{},note:{},menu:'cafe'};
 let S=Object.assign({},def,ls.get('ird',{}));
 const slot=()=>S.fam+'|'+S.day+'|'+S.meal;
 const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate).toFixed(2);
-const pk=()=>{const o={};Object.keys(S.carts).forEach(k=>{const c=S.carts[k],L=[];let t=0;HC.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=c[ti+'|'+ix]||0;if(q){t+=q*pr*1000;L.push(q+' × '+n)}}));if(L.length){const[f,d,m]=k.split('|');o[k]={name:(FAMS.find(x=>x.id===f)||{}).name||f,who:(FAMS.find(x=>x.id===f)||{}).name||f,day:d,meal:m,lines:L,tot:t,note:(S.note&&S.note[k])||''}}});return o};
+const pk=()=>{const o={};Object.keys(S.carts).forEach(k=>{const c=S.carts[k],L=[];let t=0;HC.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=c[ti+'|'+ix]||0;if(q){t+=q*pr*1000;L.push(q+' × '+n)}}));RS.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=c['R:'+ti+'|'+ix]||0;if(q){t+=q*(+pr||0)*1000;L.push(q+' × '+n+' (Rocksalt)')}}));if(L.length){const[f,d,m]=k.split('|');o[k]={name:(FAMS.find(x=>x.id===f)||{}).name||f,who:(FAMS.find(x=>x.id===f)||{}).name||f,day:d,meal:m,lines:L,tot:t,note:(S.note&&S.note[k])||''}}});return o};
 const save=()=>{ls.set('ird',S);window.__pushPicks&&__pushPicks('ird',pk())};
 function render(){
- const k=slot(),cart=S.carts[k]||{};let tot=0,cnt=0;const lines=[];
- let h=`<div class="card ordc"><h3>Order to the room</h3><p class="lead2">Same menu as HARRIS Café · tax and service included · charged to your room</p>
- <div class="rsorder sm2"><div><b>Want Rocksalt instead?</b><span>Call reception and ask for Rocksalt. They deliver to your room.</span></div><a class="btn ghost sm" href="tel:+627784091111">Call reception</a></div>
+ const k=slot(),cart=S.carts[k]||{};let tot=0,cnt=0;const lines=[];const RSM=S.menu==='rs';
+ HC.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=cart[ti+'|'+ix]||0;if(q){tot+=q*pr*1000;cnt++;lines.push(q+' × '+n)}}));RS.forEach(([ti,it])=>it.forEach(([n,pr],ix)=>{const q=cart['R:'+ti+'|'+ix]||0;if(q){tot+=q*(+pr||0)*1000;cnt++;lines.push(q+' × '+n+' (Rocksalt)')}}));
+ let h=`<div class="card ordc"><h3>Order to the room</h3><div class="seg2"><button data-mn="cafe" class="${RSM?'':'on'}">HARRIS Café</button><button data-mn="rs" class="${RSM?'on':''}">Rocksalt bar &amp; grill</button></div><p class="lead2">${RSM?'Rocksalt menu · prices nett, tax and service included · charged to your room':'Same menu as HARRIS Café · tax and service included · charged to your room'}</p>
+ ${RSM?`<div class="rsorder sm2"><div><b>How Rocksalt orders work</b><span>Pick your dishes below, then call reception and ask to be connected to Rocksalt. They send the food to your room.</span></div><a class="btn sm" href="tel:+627784091111">Call reception</a></div><div class="chips2"><span class="warn">Halal not shown: ask the staff about pork, lard, wine</span><span>Alcohol and wine list: ask Rocksalt</span></div>`:`<div class="rsorder sm2"><div><b>Want Rocksalt instead?</b><span>Switch the menu above. Reception connects you to Rocksalt and they deliver to your room.</span></div><a class="btn ghost sm" href="tel:+627784091111">Call reception</a></div>`}
  <div class="stp"><label>1 · Who</label><div class="gc">${FAMS.map(f=>`<button data-f="${f.id}" class="${f.id===S.fam?'on':''}">${e2(f.name)}</button>`).join('')}</div></div>
  <div class="stp"><label>2 · Day</label><div class="gc">${D.map(d=>`<button data-d="${d}" class="${d===S.day?'on':''}">${d}</button>`).join('')}</div></div>
  <div class="stp"><label>3 · Meal</label><div class="gc">${M.map(m=>`<button data-m="${m}" class="${m===S.meal?'on':''}">${m}</button>`).join('')}</div></div>
  <div class="ga"><input id="iNote" placeholder="Note (time, spice level, allergies)" value="${e2((S.note&&S.note[k])||'')}"></div><p class="note2">Saved for each day and meal. Everyone sees the orders in the box below.</p></div><div class="card">`;
- HC.forEach(([ti,it])=>{h+=`<details data-c="${e2(ti)}"${S.open[ti]?' open':''}><summary>${e2(ti)}</summary>`;
-  it.forEach(([n,pr],ix)=>{const key=ti+'|'+ix,q=cart[key]||0;if(q){tot+=q*pr*1000;cnt++;lines.push(q+' × '+n)}
-   h+=`<div class="gi"><div class="n">${e2(n)}</div><div class="p">${pr}k<small>S$${(pr*1000/FX.rate).toFixed(1)}</small></div><div class="gq${q?' has':''}"><button data-q="${e2(key)}" data-v="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(key)}" data-v="1" aria-label="Add">+</button></div></div>`});
+ (RSM?RS:HC).forEach(([ti,it])=>{const dk=(RSM?'R:':'')+ti;h+=`<details data-c="${e2(dk)}"${S.open[dk]?' open':''}><summary>${e2(ti)}<span class="gct">${it.length}</span></summary>`;
+  it.forEach(([n,pr,ds],ix)=>{const key=(RSM?'R:':'')+ti+'|'+ix,q=cart[key]||0,pv=+pr||0;
+   h+=`<div class="gi"><div class="n">${e2(n)}${ds?`<small>${e2(ds)}</small>`:''}</div><div class="p">${pv?pv+'k<small>S$'+(pv*1000/FX.rate).toFixed(1)+'</small>':'Free'}</div><div class="gq${q?' has':''}"><button data-q="${e2(key)}" data-v="-1" aria-label="Less">−</button><b>${q||''}</b><button data-q="${e2(key)}" data-v="1" aria-label="Add">+</button></div></div>`});
   h+='</details>'});
- h+=`<div class="gs"><div>${cnt?`<b>${cnt} item${cnt>1?'s':''}</b> · ${money(tot)}`:'Nothing added yet'}</div><div><button class="ghost" id="iRs"${cnt?'':' disabled'}>Clear this meal</button></div></div></div>`;
+ h+=`<div class="gs"><div>${cnt?`<b>${cnt} item${cnt>1?'s':''}</b> · ${money(tot)}`:'Nothing added yet'}</div><div><button id="iCp"${cnt?'':' disabled'}>Copy order</button> <button class="ghost" id="iRs"${cnt?'':' disabled'}>Clear this meal</button></div></div></div>`;
  h+='<div id="pkBoard_ird">'+(window.__board?__board('ird'):'')+'</div>';
- const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y)}
+ const y=window.scrollY;root.innerHTML=h;window.scrollTo(0,y);root._lines=lines;root._tot=tot}
+window.__irdShow=m=>{S.menu=m;ls.set('ird',S);render()};
 root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.c){S.open[d.dataset.c]=d.open;ls.set('ird',S)}},true);
 root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.mn){S.menu=t.dataset.mn;ls.set('ird',S);render();return}
+ if(t.id==='iCp'){const fm=(FAMS.find(x=>x.id===S.fam)||{}).name||S.fam,nt=(S.note&&S.note[slot()])||'',tx='Room order · '+fm+' · '+S.day+' · '+S.meal+'\n'+root._lines.join('\n')+'\nEstimate: '+money(root._tot)+(nt?'\nNote: '+nt:'');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied';setTimeout(()=>{t.textContent='Copy order'},1400)},()=>window.prompt('Copy this:',tx));return}
  if(t.dataset.f){S.fam=t.dataset.f;ls.set('ird',S);render();return}
  if(t.dataset.d){S.day=t.dataset.d;ls.set('ird',S);render();return}
  if(t.dataset.m){S.meal=t.dataset.m;ls.set('ird',S);render();return}
@@ -2055,6 +2059,7 @@ body[data-g=more]{--bg:#f5f1e8;--acc:#9c7a3c}
 #bnav button.on::before{background:var(--acc)!important}
 body[data-g=eat] .gstrip .btn,body[data-g=eat] .gc button.on{background:var(--acc)}
 .lxtg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:1000px){.lxtg{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:700px){.lxtg{grid-template-columns:repeat(3,1fr)}}
 .lxtile{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid #efe6d3;border-radius:22px;padding:16px;cursor:pointer;box-shadow:var(--lsh);transition:transform .18s,box-shadow .18s;border-left:5px solid var(--tc,#b8914f)}
 .lxtile:hover{transform:translateY(-3px)}.lxtile:active{transform:scale(.97)}
@@ -2133,15 +2138,57 @@ body,body[data-t]{--pw:1120px!important}
 .cpyb{position:static!important;align-self:flex-start;margin-top:6px}
 @media(min-width:900px){#p-transport>.card.fer{column-span:all}}
 .st .sn{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+
+.seg2{display:inline-flex;background:#f3ecdc;border-radius:99px;padding:4px;gap:2px;margin:2px 0 10px;flex-wrap:wrap}
+.seg2 button{border:0;background:transparent;padding:9px 16px;border-radius:99px;font:700 14px system-ui;color:#7a5a22;cursor:pointer}
+.seg2 button.on{background:var(--deep);color:#fff;box-shadow:0 6px 14px -8px rgba(8,47,56,.7)}
+.spw{display:grid;gap:12px;max-width:640px;margin:0 auto}
+.sppriv{display:flex;gap:12px;align-items:flex-start;background:#e8f3ec;border:1px solid #bfdcc9;color:#1f5a3c;border-radius:16px;padding:12px 14px}
+.sppriv svg{flex:none;margin-top:2px}.sppriv b{display:block}.sppriv span{font-size:.88rem;line-height:1.4}
+.sptot{text-align:center}.sptot small{color:var(--mut)}
+.spbig{font-family:var(--serif);font-size:2rem;color:var(--deep);margin:4px 0}.spsub{color:var(--mut);font-size:.9rem}
+.spbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:14px 0 10px;background:#eee}.spbar i{display:block}
+.spcats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.spcats button,.spcc button{border:1px solid #d9d2c0;background:#fff;border-radius:99px;padding:6px 12px;font-size:.85rem;color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.spcats button.on,.spcc button.on,.spcur button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.spcats u,.spcc u,.spit u{width:9px;height:9px;border-radius:50%;display:inline-block;text-decoration:none;flex:none}
+.spcats small{color:inherit;opacity:.75}
+.spact{display:grid;grid-template-columns:1fr 1fr;gap:10px}.spact .btn{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;margin:0}
+.spempty{text-align:center;display:grid;gap:4px}.spempty span{color:var(--mut);font-size:.9rem}
+.spday{background:#fff;border-radius:16px;box-shadow:var(--lsh);overflow:hidden}
+.spdh{display:flex;justify-content:space-between;padding:10px 14px;background:#faf6ec;font-size:.9rem}.spdh span{color:var(--mut)}
+.spit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eee;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.spit span{flex:1;min-width:0}.spit b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spit small{color:var(--mut)}.spit em{font-style:normal;font-weight:600}
+.spit,.lnk,.spcats button,.spcc button,.spcur button,.spx{box-shadow:none!important;transform:none!important}.spit{border-radius:0!important;background:transparent!important}.lnk{background:none!important}
+.sptools{text-align:center}.lnk{background:none;border:0;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit;padding:6px}
+.spshare h3{margin:0 0 6px}.spshare .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.spshare input,#spSheet input{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:11px 12px;font:inherit;margin:6px 0;background:#fff}
+.spcode{display:flex;justify-content:space-between;align-items:center;background:#faf6ec;border-radius:12px;padding:12px 14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.spj{margin-top:12px}.spj summary{cursor:pointer;color:var(--teal)}.spj .ga{display:flex;gap:8px;align-items:center}
+.spo{position:fixed;inset:0;background:rgba(8,47,56,.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.spo[hidden]{display:none}
+.spbox{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px;box-sizing:border-box}
+@media(min-width:700px){.spo{align-items:center}.spbox{border-radius:22px}}
+.spbox .hrow{display:flex;justify-content:space-between;align-items:center}.spbox h3{margin:0}
+.spx{background:#f1ede2;border:0;border-radius:50%;width:34px;height:34px;font-size:1.3rem;cursor:pointer;color:var(--ink)}
+.sprc{width:100%;max-height:200px;object-fit:contain;border-radius:12px;background:#f4f1e8;margin:10px 0 0}
+.spscn{font-size:.88rem;color:var(--mut);margin:8px 0}
+.spamt{display:flex;gap:8px;align-items:center}.spamt input{font-size:1.4rem;font-weight:600}
+.spcur{display:flex;gap:4px;flex:none}.spcur button{border:1px solid #d9d2c0;background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.spcc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.spsave{width:100%;margin-top:10px}.spdel{display:block;margin:6px auto 0;color:#a33}
+input.bad{border-color:#c33!important}
+body.spopen{overflow:hidden}
+@media print{#spSheet{display:none!important}}
 @media print{#bnav,#lxbar{display:none!important}}
 </style>
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const G={today:['today'],plan:['trip','tickets','people','activities','transport','harris'],eat:['grab','barelang','citra','ird'],money:['costs','tools'],more:['more','files','info']};
+const G={today:['today'],plan:['trip','tickets','people','activities','transport','harris'],eat:['grab','barelang','citra','ird'],money:['costs','tools','spend'],more:['more','files','info']};
 const GN={today:'Today',plan:'Plan',eat:'Eat',money:'Money',more:'More'};
-const L={today:'Today',trip:'Itinerary',tickets:'Bookings',people:'People & rooms',activities:'Activities',transport:'Transport',harris:'Resort',grab:'Grab',barelang:'Seafood',citra:'Citra Kebun',ird:'In-room dining',costs:'Costs by family',tools:'Payments & tools',more:'Settings',files:'Files',info:'Info & updates'};
-const SEG={trip:'Itinerary',tickets:'Bookings',people:'People',activities:'Activities',transport:'Transport',harris:'Resort',grab:'Grab',barelang:'Seafood',citra:'Citra Kebun',ird:'In-room',costs:'Costs',tools:'Payments & tools',more:'Settings',files:'Files',info:'Info'};
+const L={today:'Today',trip:'Itinerary',tickets:'Bookings',people:'People & rooms',activities:'Activities',transport:'Transport',harris:'Resort',grab:'Grab',barelang:'Seafood',citra:'Citra Kebun',ird:'In-room dining',costs:'Costs by family',tools:'Payments & tools',spend:'My spending',more:'Settings',files:'Files',info:'Info & updates'};
+const SEG={trip:'Itinerary',tickets:'Bookings',people:'People',activities:'Activities',transport:'Transport',harris:'Resort',grab:'Grab',barelang:'Seafood',citra:'Citra Kebun',ird:'In-room',costs:'Costs',tools:'Payments & tools',spend:'My spending',more:'Settings',files:'Files',info:'Info'};
 const IC={today:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',plan:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',eat:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 2-2.5 5-2.5 8h2.5v10"/>',money:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',ticket:'<path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 0 0-8V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',bag:'<path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3a9 9 0 0 1 6 6h-6z"/>',file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const gOf=t=>Object.keys(G).find(g=>G[g].includes(t));
@@ -2151,6 +2198,7 @@ const main=$('main');
 const today=document.createElement('section');today.className='panel';today.id='p-today';
 const more=document.createElement('section');more.className='panel';more.id='p-more';
 main.prepend(more);main.prepend(today);
+const spend=document.createElement('section');spend.className='panel';spend.id='p-spend';main.append(spend);
 const hero=$('.hero'),now=$('#nowBar');
 today.append(hero,now);
 $('#tabs').style.display='none';
@@ -2171,7 +2219,7 @@ function renderTiles(){let np=0,tp=0,nk=0,tk=0;
  try{const rows=[...DP(),...BAL()],m=SHM('paid2');tp=rows.length;np=rows.filter(r=>m[r.id]&&m[r.id].v).length}catch(e){}
  try{const pm=SHM('pack'),ppl=[...$('#packWho').options].map(o=>o.value||o.textContent);tk=ppl.length;nk=ppl.filter(w=>PACK.every((x,i)=>pm[w+'|'+i]&&pm[w+'|'+i].v)).length}catch(e){}
  const di=dayIdx(),isT=di[1];
- const T=[['grab',ic('bag'),'Order food','Grab, seafood, in-room','','t-eat'],['trip',ic('plan'),'Itinerary',isT?'Day '+(di[0]+1)+' of '+DAYS.length:'9 to 13 Dec','','t-plan'],['tickets',ic('ticket'),'Bookings','Ferry, resort, driver','','t-plan'],['costs',ic('pie'),'Costs','Totals by family','','t-money'],['tools',ring(np,tp),'Payments',np+' of '+tp+' paid',np&&np===tp?' ok':'','t-money','#payList'],['tools',ring(nk,tk),'Packing',nk+' of '+tk+' fully packed',tk&&nk===tk?' ok':'','t-money','#packList']];
+ const T=[['grab',ic('bag'),'Order food','Grab, seafood, in-room','','t-eat'],['trip',ic('plan'),'Itinerary',isT?'Day '+(di[0]+1)+' of '+DAYS.length:'9 to 13 Dec','','t-plan'],['tickets',ic('ticket'),'Bookings','Ferry, resort, driver','','t-plan'],['costs',ic('pie'),'Costs','Totals by family','','t-money'],['tools',ring(np,tp),'Payments',np+' of '+tp+' paid',np&&np===tp?' ok':'','t-money','#payList'],['tools',ring(nk,tk),'Packing',nk+' of '+tk+' fully packed',tk&&nk===tk?' ok':'','t-money','#packList'],['spend',ic('money'),'My spending','Private to this phone','','t-money'],['harris',ic('today'),'Resort','Rooms, spa, dining','','t-plan']];
  links.innerHTML='<div class="lxlabel">Jump to</div><div class="lxtg">'+T.map(x=>'<button class="lxtile '+x[5]+(x[4]||'')+'" data-go2="'+x[0]+'"'+(x[6]?' data-sc="'+x[6]+'"':'')+'>'+x[1]+'<span><b>'+x[2]+'</b><small>'+x[3]+'</small></span></button>').join('')+'</div>'}
 const pay=document.createElement('div');pay.className='lxsec';pay.id='lxpayBox';
 today.append(links,quick,dayBox,pay);
@@ -2202,5 +2250,137 @@ document.addEventListener('click',e=>{if(e.target.closest('.gq button')&&navigat
 go((window.__h0||'').slice(1)||'today');
 })();
 </script>
+<script id="spendjs">
+(function(){
+const root=document.getElementById('p-spend');if(!root)return;
+const CATS=[['food','Food','#c0643a'],['trn','Transport','#1f7a8c'],['shp','Shopping','#b8914f'],['act','Activities','#2f7d57'],['oth','Other','#7b8c92']];
+const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
+let S=Object.assign({items:{},code:'',hid:'',name:'',seen:{},pushed:'',peers:{}},ls.get('exp',{}));
+let flt='',E=null;
+const save=()=>ls.set('exp',S);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rate=()=>(typeof FX!=='undefined'&&FX.rate)||12000;
+const idr=n=>'IDR '+Math.round(n).toLocaleString('en-US'),sgd=n=>'S$'+(n/rate()).toFixed(2);
+const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const dl=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}catch(e){return d}};
+const live=()=>Object.values(S.items).filter(x=>!x.x);
+const IMG=id=>ls.get('expimg.'+id,'');
+const uidOf=()=>{try{return typeof UID!=='undefined'?UID:null}catch(e){return null}};
+const canSync=()=>{try{return !!(typeof DB!=='undefined'&&DB&&uidOf())}catch(e){return false}};
+const lock='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const cam='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+/* ---------- render ---------- */
+function render(){
+ const all=live().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||0)-(a.u||0));
+ const tot=all.reduce((s,x)=>s+x.a,0),td=all.filter(x=>x.d===today()).reduce((s,x)=>s+x.a,0);
+ const shown=flt?all.filter(x=>x.c===flt):all;
+ const by={};CATS.forEach(c=>by[c[0]]=0);all.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+ let h=`<div class="spw"><div class="sppriv">${lock}<div><b>Private to this phone</b><span>Everything you add here counts toward your family's trip spending. It is saved only on this phone.</span></div></div>
+ <div class="card sptot"><small>Total spent so far</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${all.length} item${all.length===1?'':'s'}${td?' · today '+idr(td):''}</div>
+ ${tot?`<div class="spbar">${CATS.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spcats"><button data-f="" class="${flt?'':'on'}">All</button>${CATS.filter(c=>by[c[0]]>0).map(c=>`<button data-f="${c[0]}" class="${flt===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]} <small>${idr(by[c[0]]).replace('IDR ','')}</small></button>`).join('')}</div>`:''}</div>
+ <div class="spact"><button class="btn" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Scan receipt<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label></div>`;
+ if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
+ else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
+  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${S.code&&x.by?' · '+esc(x.by):''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
+  h+=`<div class="sptools"><button class="lnk" id="spCopy">Copy summary</button></div>`}
+ h+=shareHtml()+'</div>';
+ root.innerHTML=h;
+}
+function shareHtml(){
+ const can=canSync();
+ if(S.code){const n=Object.keys(S.peers||{}).length;
+  return `<div class="card spshare"><div class="hrow"><h3>Household sharing</h3><span class="pill ok">On</span></div>
+  <p class="note2">Only phones with this code can open your spending. An encrypted copy passes between your phones, and nobody else can read it.</p>
+  <div class="spcode"><b>${esc(S.code)}</b><button class="cpyb" data-cp="${esc(S.code)}">Copy</button></div>
+  <p class="note2">${n?n+' other phone'+(n>1?'s':'')+' connected. ':'Waiting for the other phone to join. '}Photos of receipts stay on the phone that took them.</p>
+  <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join my private Batam trip spending list.\nOpen '+location.origin+location.pathname+' then Money > My spending > Join with a code.\nCode: '+S.code+'\nKeep this code private.')}">Send code by WhatsApp</a><button class="btn ghost sm" id="spStop">Stop sharing</button></div></div>`}
+ return `<div class="card spshare"><h3>Share with a household member</h3>
+  <p class="note2">Add your partner or parent so you both add to the same private list. Nobody else sees it. ${can?'':'(Needs the live connection, which is not available right now.)'}</p>
+  <div class="spnm"><input id="spName" placeholder="Your name (shown next to what you add)" value="${esc(S.name)}"></div>
+  <div class="row"><button class="btn sm" id="spMk"${can?'':' disabled'}>Create a sharing code</button></div>
+  <details class="spj"><summary>Join with a code</summary><div class="ga"><input id="spJoin" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"><button class="btn sm" id="spJb"${can?'':' disabled'}>Join</button></div><p class="note2" id="spJm"></p></details></div>`;
+}
+/* ---------- sheet ---------- */
+const sh=document.createElement('div');sh.id='spSheet';sh.className='spo';sh.hidden=true;document.body.appendChild(sh);
+function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',scan:'',img:''},x||{});
+ if(x&&x.id){E.amt=x.cur==='SGD'?String(x.oa):String(Math.round(x.a));E.img=IMG(x.id)}
+ drawSheet();sh.hidden=false;document.body.classList.add('spopen')}
+function closeSheet(){sh.hidden=true;E=null;document.body.classList.remove('spopen')}
+function drawSheet(){const ed=!!E.id;
+ sh.innerHTML=`<div class="spbox" role="dialog"><div class="hrow"><h3>${ed?'Edit spending':E.scan!==''&&E.img?'Receipt':'Add spending'}</h3><button class="spx" data-x="1" aria-label="Close">×</button></div>
+ ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
+ <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
+ <div class="spcc">${CATS.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
+ <input id="spN" placeholder="What was it? (e.g. lunch at mall)" value="${esc(E.n)}"><input id="spD" type="date" value="${esc(E.d)}">
+ <button class="btn spsave" data-save="1">${ed?'Save changes':'Add to my spending'}</button>${ed?'<button class="lnk spdel" data-del="1">Delete this item</button>':''}
+ <p class="note2">Counted in your trip total. Saved only on this phone.</p></div>`}
+sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===sh){closeSheet();return}if(!t)return;
+ if(t.dataset.x){closeSheet();return}
+ if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
+ if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
+ if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
+ if(t.dataset.save){const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
+  const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
+  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',s:E.img?'r':'m'};
+  S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img);save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
+/* ---------- receipts ---------- */
+function parse(text){const t=String(text||'').replace(/\r/g,'');const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);const sg=/S\$|\bSGD\b/i.test(t);
+ const numRe=/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{1,2})?)/g;
+ const toNum=s=>{let x=String(s).replace(/\s/g,'');if(sg)return parseFloat(x.replace(/,/g,''));if(/[.,]\d{3}[.,]\d{2}$/.test(x))x=x.slice(0,-3);return parseInt(x.replace(/[.,]/g,''),10)};
+ const nums=l=>[...l.matchAll(numRe)].map(m=>toNum(m[1])).filter(n=>n>0&&n<1e9);
+ const key=/(grand\s*total|total\s*(?:bayar|pembayaran|payment|due)?|jumlah|amount\s*due|tagihan|total)/i;let cand=[];
+ lines.forEach((l,i)=>{if(key.test(l)&&!/sub\s*-?total/i.test(l)){const m=nums(l);if(m.length)cand.push(...m);else if(lines[i+1])cand.push(...nums(lines[i+1]))}});
+ let amt=cand.length?Math.max(...cand):0;if(!amt){const al=nums(t).filter(n=>n>=100||sg);amt=al.length?Math.max(...al):0}
+ const mer=lines.find(l=>/[A-Za-z]{3,}/.test(l)&&!/^\W*\d/.test(l)&&!/receipt|invoice|struk|tel|phone/i.test(l))||'';
+ return{amt,cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
+window.__exParse=parse;
+const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+function shrink(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:c.toDataURL('image/jpeg',q),canvas:c})};im.onerror=()=>no(new Error('img'));im.src=u})}
+async function scan(file){
+ try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
+  const big=await shrink(file,1600,.85);
+  await loadT();const r=await Tesseract.recognize(big.canvas,'eng',{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone… '+Math.round(m.progress*100)+'%'}}});
+  const p=parse(r.data.text);if(!E)return;E.scan=p.amt?'Check the amount below before you add it. The photo is not uploaded.':'Could not find a total. Type the amount: the photo is still saved on this phone.';
+  if(p.amt){E.amt=String(p.amt);E.cur=p.cur}if(p.merchant)E.n=p.merchant;drawSheet()
+ }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Type the amount: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
+/* ---------- sharing (encrypted) ---------- */
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtc=c=>c.match(/.{1,4}/g).join('-');
+const mkcode=()=>{const a=crypto.getRandomValues(new Uint8Array(16));return fmtc([...a].map(b=>AL[b%AL.length]).join(''))};
+const kc={};
+async function K(){const c=norm(S.code);if(kc[c])return kc[c];const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey','deriveBits']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('batam26-household-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('batam26-id-v1'),iterations:2000,hash:'SHA-256'},base,128);
+ return kc[c]={k,h:[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)}}
+const b64=u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)},unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function enc(){const {k}=await K(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({i:S.items}))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o)}
+async function dec(s){const {k}=await K(),a=unb(s),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12));return JSON.parse(new TextDecoder().decode(pt)).i||{}}
+async function push(force){if(!S.code)return;const j=JSON.stringify(S.items);if(!force&&j===S.pushed&&window.__exBlob)return;
+ try{const c=await enc(),{h}=await K();window.__exBlob={h,c,t:Date.now()};S.pushed=j;save();if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(e){S.pushed=''}}
+async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof PLANS!=='undefined'&&PLANS)||[];
+ for(const d of docs){const e=d&&d.ex;if(!e||e.h!==S.hid)continue;const u=d.picks&&d.picks.uid;if(!u||u===uidOf())continue;if((S.seen[u]||0)>=e.t)continue;
+  try{const its=await dec(e.c);for(const id in its){const a=its[id],b=S.items[id];if(!b||(a.u||0)>(b.u||0)){S.items[id]=a;ch=true}}S.seen[u]=e.t;S.peers[u]=e.t;ch=true}catch(err){}}
+ if(ch){save();if(!root.querySelector('input:focus')&&sh.hidden)render();push()}}
+window.__exPull=pull;window.__exState=()=>S;
+async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
+root.addEventListener('click',async e=>{const t=e.target.closest('button,label');if(!t)return;
+ if(t.dataset.add){openSheet();return}
+ if(t.dataset.e){openSheet(S.items[t.dataset.e]);return}
+ if(t.dataset.f!==undefined){flt=t.dataset.f;render();return}
+ if(t.id==='spCopy'){const all=live().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const tx='My Batam trip spending\n'+all.map(x=>dl(x.d)+' · '+(x.n||CM[x.c][1])+' · '+idr(x.a)).join('\n')+'\nTotal: '+idr(all.reduce((s,x)=>s+x.a,0))+' ('+sgd(all.reduce((s,x)=>s+x.a,0))+')';(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy summary',1400)},()=>window.prompt('Copy this:',tx));return}
+ if(t.id==='spMk'){const nm=document.getElementById('spName').value.trim();await start(mkcode(),nm);return}
+ if(t.id==='spJb'){const c=norm(document.getElementById('spJoin').value),m=document.getElementById('spJm');if(c.length!==16){m.textContent='The code has 16 letters and numbers.';return}m.textContent='Joining…';await start(c,document.getElementById('spName').value.trim()||S.name);return}
+ if(t.id==='spStop'){S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
+});
+root.addEventListener('change',e=>{if(e.target.id==='spFile'&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
+window.__spTotal=()=>live().reduce((s,x)=>s+x.a,0);
+render();
+if(S.code){K().then(async k=>{if(S.hid!==k.h){S.hid=k.h;save()}window.__exBlob=null;await push(true);pull()})}
+setInterval(pull,6000);
+window.addEventListener('hashchange',()=>{if(location.hash==='#spend')render()});
+})();
+</script>
+
 </body>
 </html>
