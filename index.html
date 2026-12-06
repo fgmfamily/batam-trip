@@ -387,7 +387,7 @@ body.sub .hero .zoom.open{display:flex!important}
 
 <section class="panel" id="p-harris"><h2>HARRIS Resort</h2>
   <img class="banner" src="img/resort-aerial.jpg" alt="HARRIS Resort Barelang from above">
-  <div class="card"><h3>HARRIS Café breakfast</h3><img class="banner" src="img/cafe.jpg" alt="HARRIS Café" style="max-height:150px"><ul class="pts"><li>IDR 140,000 per person per day</li><li>On request</li><li><b>Villa:</b> included</li><li><b>Sea View and Suite:</b> pay as below</li><li>Change the guests or days if needed</li></ul>
+  <div class="card"><h3>HARRIS Café breakfast</h3><img class="banner" src="img/cafe.jpg" alt="HARRIS Café" style="max-height:150px"><ul class="pts"><li>IDR 140,000 per person per day</li><li>On request</li><li><b>Villa and Sea View:</b> included in the room rate</li><li><b>Suite (room only):</b> optional. It starts at 0 days, so nothing is counted in Costs</li><li>If the Suite eats breakfast at the resort, enter the guests and how many days. The cost then shows in Costs</li></ul>
     <table><thead><tr><th>Room</th><th>Guests paying</th><th>Days</th><th class="r">Total</th></tr></thead><tbody id="bfBody"></tbody></table>
     <div class="btns noprint"><a class="btn ghost" href="files/1795415357384_image.png" target="_blank" rel="noopener">Open breakfast price</a></div></div>
   <div class="card" id="hcMenu"></div>
@@ -582,7 +582,7 @@ function planOf(fid){let best=null;[ls.get('plan',{})[fid],...PLANS.map(d=>d&&d.
 async function savePlan(fid,pl){pl.ts=Date.now();const loc=ls.get('plan',{});loc[fid]=pl;ls.set('plan',loc);
  let m='Saved on this device only.';if(DB&&UID){try{await DB.doc('plans/'+UID).set(cloudDoc());m='Saved for everyone.'}catch(e){m='Saved on this device. The shared copy refused it (your access may be view-only).'}}
  $('#planMsg').textContent=m;renderPlan();renderBreakfast();renderCosts()}
-function renderBreakfast(){$('#bfBody').innerHTML=FAMS.map(f=>{if(!f.bf)return`<tr><td>${f.room} (${esc(f.name)})</td><td colspan="3" class="b" style="color:var(--ok)">Breakfast included</td></tr>`;const pl=planOf(f.id),g=pl.bfG??f.bf,d=pl.bfD??4;return`<tr><td>${f.room} (${esc(f.name)})</td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfG" value="${g}"></td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfD" value="${d}"></td><td class="r b">${rp(140000*g*d)}</td></tr>`}).join('')}
+function renderBreakfast(){$('#bfBody').innerHTML=FAMS.map(f=>{if(!f.bf)return`<tr><td>${f.room} (${esc(f.name)})</td><td colspan="3" class="b" style="color:var(--ok)">Breakfast included</td></tr>`;const pl=planOf(f.id),g=pl.bfG??f.bf,d=pl.bfD??0;return`<tr><td>${f.room} (${esc(f.name)})</td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfG" value="${g}"></td><td><input type="number" min="0" style="width:64px" data-bf="${f.id}" data-k="bfD" value="${d}"></td><td class="r b">${rp(140000*g*d)}</td></tr>`}).join('')}
 $('#bfBody').onchange=e=>{const i=e.target.dataset;if(!i.bf)return;const pl=planOf(i.bf);pl[i.k]=Math.max(0,+e.target.value||0);savePlan(i.bf,pl)};
 const lineVal=l=>l.p*l.q*(l.r&&tax21&&!l.cafe&&!/^Café ·/.test(l.n)?1.21:1);
 function actImg(n){const m=[[/jet ski/i,'act-jetski'],[/atv/i,'act-atv'],[/archery|shooting|benchrest|air soft/i,'act-archery'],[/batik|tote/i,'act-batik'],[/massage|spa|scrub|facial/i,'act-massage'],[/kayak|banana|beach|bike/i,'act-beach']].find(x=>x[0].test(n));return m?`<img class="th" src="img/${m[1]}.jpg" alt="">`:''}
@@ -680,7 +680,7 @@ let pieScope='all';
 function orderRecs(){const m={};const put=r=>{if(!r||!r.q)return;const k=r.fam+'|'+r.date;if(!m[k]||(r.ts||0)>(m[k].ts||0))m[k]=r};ALL.forEach(d=>Object.values((d&&d.orders)||{}).forEach(put));Object.values(ls.get('mine',{})).forEach(put);return Object.values(m)}
 function costs(fid){const f=FAMS.find(x=>x.id===fid),pl=planOf(fid),det={};let act=0,pers=0,cafe=0;pl.lines.forEach(l=>{if(l.pers)pers+=lineVal(l);else if(l.cafe||/^Café ·/.test(l.n))cafe+=lineVal(l);else act+=lineVal(l)});
  det.act=pl.lines.filter(l=>!l.pers&&!l.cafe&&!/^Café ·/.test(l.n)).map(l=>l.q+' × '+l.n).join('; ');det.cafe=pl.lines.filter(l=>!l.pers&&(l.cafe||/^Café ·/.test(l.n))).map(l=>l.q+' × '+l.n.replace('Café · ','')).join('; ');det.pers=pl.lines.filter(l=>l.pers).map(l=>l.q+' × '+l.n).join('; ');
- const bfn=f.bf?140000*(pl.bfG??f.bf)*(pl.bfD??4):0,extra=0;det.bf=f.bf?(pl.bfG??f.bf)+' guests × '+(pl.bfD??4)+' days × IDR 140,000':fid==='A'?'Daily breakfast for Abah & Mama is included in the Sea View rate (6 Dec letter)':'Villa rate includes breakfast for all 5 guests';
+ const bfn=f.bf?140000*(pl.bfG??f.bf)*(pl.bfD??0):0,extra=0;det.bf=f.bf?(pl.bfG??f.bf)+' guests × '+(pl.bfD??0)+' days × IDR 140,000 · only if you eat breakfast at the resort (set the days in the Resort tab)':fid==='A'?'Daily breakfast for Abah & Mama is included in the Sea View rate (6 Dec letter)':'Villa rate includes breakfast for all 5 guests';
  let food=0;const fd=[];orderRecs().forEach(r=>{const t=calc(r.q).total;if(r.fam===fid){food+=t;fd.push(r.date)}else if(r.fam==='ALL'){food+=t*HEAD[fid]/11;fd.push(r.date+' (group, shared by headcount)')}});det.food=fd.length?'Orders: '+fd.join(', '):'No orders saved yet';
  det.room=f.room+' · '+rpt(ROOM[fid].rate)+' × '+NIGHTS+' nights (21% tax & service included)';det.xn=XNIGHT[fid]?f.room+' · 1 extra night, Sun 13 to Mon 14 Dec · '+rpt(XNIGHT[fid])+'. Paid at the resort, not part of the deposit above':'';det.dep='IDR 250,000 × '+NIGHTS+' nights, collected at check-in';det.drv='One third of the 3 driver trips';
  const rmH=fid==='A'?0:ROOM[fid].rate*NIGHTS/2,bfH=0;
@@ -1130,7 +1130,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v63 · 6 Dec 2026';
+ const V='v64 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
