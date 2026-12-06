@@ -1135,7 +1135,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v55 · 6 Dec 2026';
+ const V='v56 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2001,6 +2001,26 @@ body[data-t=files]{--pw:1120px}
 #p-files.on{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;align-items:start}
 #p-files>.note{grid-column:1/-1}
 #p-files>.card{margin-bottom:20px}
+}
+
+body[data-t=transport],body[data-t=harris]{--pw:1120px}
+@media(min-width:900px){
+#famCosts{display:block!important;column-count:2;column-gap:18px}
+#famCosts>.card{break-inside:avoid;margin:0 0 18px!important;display:block}
+#famCosts>#pdMsg,#famCosts>.small{column-span:all}
+#p-transport.on,#p-harris.on{display:block;column-count:2;column-gap:24px}
+#p-transport>.card,#p-harris>.card,#p-harris>.grid{break-inside:avoid;margin-bottom:20px;display:block}
+#p-harris>.banner,#p-harris>.note,#p-transport>.note,#p-transport>h2,#p-harris>h2{column-span:all}
+#p-transport .card table,#p-harris .card table{width:100%}
+}
+
+@media(min-width:900px){
+#p-harris.on{display:grid!important;column-count:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+#p-harris>.banner,#p-harris>.note{grid-column:1/-1}
+#p-harris>.card:not(#hcMenu){grid-column:1}
+#p-harris>#hcMenu{grid-column:2;grid-row:2/span 2}
+#p-harris>.grid{grid-column:1;grid-row:3;display:block}
+#p-harris>.grid>.card{margin-bottom:20px}
 }
 @media print{#bnav,#lxbar{display:none!important}}
 </style>
