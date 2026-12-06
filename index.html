@@ -1130,7 +1130,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v61 · 6 Dec 2026';
+ const V='v62 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1200,7 +1200,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 (function(){
 const _r=renderCosts;
 const M=n=>n>=1e6?(Math.round(n/1e4)/100)+'m':Math.round(n/1e3)+'k',S=n=>'S$'+Math.round(n/FX.rate).toLocaleString('en-US'),amt=n=>'<div class="am">'+S(n)+'<span>'+M(n)+'</span></div>';
-const G=[['Pay Abah',['rdp']],['Pay at the resort on 9 Dec · room',['room']],['Already booked',['ferry','drv']],['On the spot / at check-out',['xn','bf','act','cafe','food']]];
+const G=[['Pay Abah',['rdp']],['Pay at the resort on 9 Dec · room',['room']],['Already booked',['ferry','drv']],['On the spot / at check-out',['xn','bf','act','cafe','food']],['Your own spending · only on this phone',['mys']]];
 let busy=false,okMsg='';
 window.cloudDoc=()=>({plans:ls.get('plan',{}),paid:ls.get('cpaid',{}),paid2:ls.get('sh.paid2',{}),pack:ls.get('sh.pack',{}),ex:window.__exBlob||null,picks:Object.assign({},ls.get('picks',{}),{uid:UID}),ts:Date.now()});
 function allPaid(){const out={};[ls.get('cpaid',{}),...PLANS.map(d=>d&&d.paid)].forEach(m=>{if(!m)return;for(const k in m){const e=m[k];if(e&&(!out[k]||(e.t||0)>(out[k].t||0)))out[k]=e}});return out}
@@ -2163,6 +2163,7 @@ body,body[data-t]{--pw:1120px!important}
 .sptools{text-align:center}.lnk{background:none;border:0;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit;padding:6px}
 .spshare h3{margin:0 0 6px}.spshare .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .spshare input,#spSheet input{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:11px 12px;font:inherit;margin:6px 0;background:#fff}
+.spfam{margin:12px 0 0;text-align:center}.spfam small{display:block;color:var(--mut);margin-bottom:8px}.spfam .spcats{margin-top:0}
 .spcode{display:flex;justify-content:space-between;align-items:center;background:#faf6ec;border-radius:12px;padding:12px 14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .spj{margin-top:12px}.spj summary{cursor:pointer;color:var(--teal)}.spj .ga{display:flex;gap:8px;align-items:center}
 .spo{position:fixed;inset:0;background:rgba(8,47,56,.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
@@ -2254,9 +2255,13 @@ go((window.__h0||'').slice(1)||'today');
 <script id="spendjs">
 (function(){
 const root=document.getElementById('p-spend');if(!root)return;
-const CATS=[['food','Food','#c0643a'],['trn','Transport','#1f7a8c'],['shp','Shopping','#b8914f'],['act','Activities','#2f7d57'],['oth','Other','#7b8c92']];
-const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
-let S=Object.assign({items:{},code:'',hid:'',name:'',seen:{},pushed:'',peers:{}},ls.get('exp',{}));
+const SPC=[['food','Food','#c0643a'],['trn','Transport','#1f7a8c'],['shp','Shopping','#b8914f'],['act','Activities','#2f7d57'],['oth','Other','#7b8c92']];
+const CM=Object.fromEntries(SPC.map(c=>[c[0],c]));
+let S=Object.assign({items:{},code:'',hid:'',name:'',seen:{},pushed:'',peers:{},fam:''},ls.get('exp',{}));
+if(typeof CATS!=='undefined'&&!CATS.some(c=>c[0]==='mys'))CATS.push(['mys','My spending (private)','#2f7d57']);
+const mineN=()=>Object.values(S.items).filter(x=>!x.x);
+if(typeof costs==='function'){const _c=costs;costs=function(id){const r=_c(id);r.v=r.v||{};r.det=r.det||{};const l=mineN(),m=(S.fam&&id===S.fam)?l.reduce((q,x)=>q+x.a,0):0;r.v.mys=m;if(m)r.det.mys='Only on this phone · '+l.length+' item'+(l.length===1?'':'s');return r}}
+const refresh=()=>{try{if(typeof renderCosts==='function')renderCosts()}catch(e){}};
 let flt='',E=null;
 const save=()=>ls.set('exp',S);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2275,18 +2280,20 @@ function render(){
  const all=live().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||0)-(a.u||0));
  const tot=all.reduce((s,x)=>s+x.a,0),td=all.filter(x=>x.d===today()).reduce((s,x)=>s+x.a,0);
  const shown=flt?all.filter(x=>x.c===flt):all;
- const by={};CATS.forEach(c=>by[c[0]]=0);all.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
- let h=`<div class="spw"><div class="sppriv">${lock}<div><b>Private to this phone</b><span>Everything you add here counts toward your family's trip spending. It is saved only on this phone.</span></div></div>
+ const by={};SPC.forEach(c=>by[c[0]]=0);all.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+ let h=`<div class="spw"><div class="sppriv">${lock}<div><b>Private to this phone</b><span>Everything you add here is counted in your family's trip costs. It is saved only on this phone.</span></div></div>
  <div class="card sptot"><small>Total spent so far</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${all.length} item${all.length===1?'':'s'}${td?' · today '+idr(td):''}</div>
- ${tot?`<div class="spbar">${CATS.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spcats"><button data-f="" class="${flt?'':'on'}">All</button>${CATS.filter(c=>by[c[0]]>0).map(c=>`<button data-f="${c[0]}" class="${flt===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]} <small>${idr(by[c[0]]).replace('IDR ','')}</small></button>`).join('')}</div>`:''}</div>
+ ${fam()}${tot?`<div class="spbar">${SPC.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spcats"><button data-f="" class="${flt?'':'on'}">All</button>${SPC.filter(c=>by[c[0]]>0).map(c=>`<button data-f="${c[0]}" class="${flt===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]} <small>${idr(by[c[0]]).replace('IDR ','')}</small></button>`).join('')}</div>`:''}</div>
  <div class="spact"><button class="btn" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Scan receipt<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label></div>`;
  if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
  else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
   h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
   h+=`<div class="sptools"><button class="lnk" id="spCopy">Copy summary</button></div>`}
  h+=shareHtml()+'</div>';
- root.innerHTML=h;
+ root.innerHTML=h;refresh();
 }
+function fam(){const F=(typeof FAMS!=='undefined'&&FAMS)||[];if(!F.length)return '';const cur=F.find(f=>f.id===S.fam);
+ return `<div class="spfam"><small>${cur?'Added to Costs under <b>'+esc(cur.name)+'</b> on this phone. Change:':'Which family are you? Pick one to add this to your family total in Costs.'}</small><div class="spcats">${F.map(f=>`<button data-fam="${f.id}" class="${S.fam===f.id?'on':''}">${esc(f.name)}</button>`).join('')}</div></div>`}
 function shareHtml(){
  const can=canSync();
  if(S.code){const n=Object.keys(S.peers||{}).length;
@@ -2312,7 +2319,7 @@ function drawSheet(){const ed=!!E.id;
  ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
  ${E.li&&E.li.length?`<div class="spli"><b>Items on receipt</b>${E.li.map((i,k)=>`<div class="spl"><input data-ln="${k}" value="${esc(i.n)}"><input data-la="${k}" inputmode="decimal" value="${esc(i.a)}"><button data-lx="${k}" aria-label="Remove line">×</button></div>`).join('')}<button class="lnk" data-lsum="1">Total = sum of lines</button></div>`:''}
  <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
- <div class="spcc">${CATS.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
+ <div class="spcc">${SPC.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
  <input id="spN" placeholder="What was it? (e.g. lunch at mall)" value="${esc(E.n)}"><input id="spD" type="date" value="${esc(E.d)}">
  <button class="btn spsave" data-save="1">${ed?'Save changes':'Add to my spending'}</button>${ed?'<button class="lnk spdel" data-del="1">Delete this item</button>':''}
  <p class="note2">Counted in your trip total. Saved only on this phone.</p></div>`}
@@ -2384,6 +2391,7 @@ async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof 
 window.__exPull=pull;window.__exState=()=>S;
 async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
 root.addEventListener('click',async e=>{const t=e.target.closest('button,label');if(!t)return;
+ if(t.dataset.fam){S.fam=t.dataset.fam;save();render();return}
  if(t.dataset.add){openSheet();return}
  if(t.dataset.e){openSheet(S.items[t.dataset.e]);return}
  if(t.dataset.f!==undefined){flt=t.dataset.f;render();return}
@@ -2394,7 +2402,7 @@ root.addEventListener('click',async e=>{const t=e.target.closest('button,label')
 });
 root.addEventListener('change',e=>{if(e.target.id==='spFile'&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
 window.__spTotal=()=>live().reduce((s,x)=>s+x.a,0);
-render();
+render();setTimeout(refresh,400);
 if(S.code){K().then(async k=>{if(S.hid!==k.h){S.hid=k.h;save()}window.__exBlob=null;await push(true);pull()})}
 setInterval(pull,6000);
 window.addEventListener('hashchange',()=>{if(location.hash==='#spend')render()});
