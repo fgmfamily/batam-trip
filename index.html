@@ -427,32 +427,28 @@ body.sub .hero .zoom.open{display:flex!important}
 </section>
 
 <section class="panel" id="p-tools"><h2>Trip tools</h2>
-  <div class="card"><h3>Prayer times · Batam</h3>
-    <ul class="pts"><li>Times are Batam time (WIB)</li><li>Singapore time is 1 hour ahead: add 1 hour</li><li>Source: Kemenag RI, via Liputan6</li></ul>
-    <table id="solat"></table>
-    <p class="small mut">Resort prayer-room location: ask the front office on arrival.</p></div>
   <div class="card"><h3>Who pays what</h3>
-    <ul class="pts"><li>Tick each line when it is paid</li><li>Ticks are shared with the whole family (needs signal)</li></ul>
+    <p class="small mut">Tick when paid. Shared with the family.</p>
     <div id="payList"></div><div class="note" id="payTot"></div></div>
-  <div class="card"><h3>Packing checklist</h3>
-    <div class="row"><div class="f"><label>Whose list?</label><select id="packWho"></select></div></div>
-    <div id="packList"></div><p class="small mut" id="packCount"></p></div>
-  <div class="card"><h3>Currency converter</h3><ul class="pts"><li>S$ ⇄ IDR at today's rate</li><li>Also on the orange S$ ⇄ Rp button on every page</li></ul><div class="row noprint"><button id="fxOpen">Open converter</button></div></div>
-  <div class="card"><h3>Money tips</h3>
-    <ul class="pts"><li>Rates differ between money changers: compare 2–3 before changing</li><li>Use authorised money changers (look for the "KUPVA" sign)</li><li>Count notes before leaving the counter</li><li>Keep small notes for tips, parking and snacks</li><li>Ask each place first if cards are accepted</li><li>All S$ amounts in this app are guides only</li></ul></div>
-  <div class="card"><h3>Emergency numbers</h3>
-    <table><tbody>
-    <tr><td class="b">Emergency (Indonesia)</td><td>112</td></tr>
-    <tr><td class="b">Police</td><td>110</td></tr>
-    <tr><td class="b">Ambulance</td><td>118 / 119</td></tr>
-    <tr><td class="b">HARRIS front office</td><td>+62 778 409 1111</td></tr>
-    <tr><td class="b">Devi (HARRIS)</td><td><a href="https://wa.me/6282168280212" target="_blank" rel="noopener">+62 821-6828-0212</a></td></tr>
-    <tr><td class="b">Donny (transport)</td><td><a href="https://wa.me/6285363011991" target="_blank" rel="noopener">+62 853-6301-1991</a></td></tr>
-    </tbody></table>
-    <ul class="pts"><li>Nearest clinic: ask the front office on arrival</li><li>Keep your travel insurance hotline saved in your phone</li></ul></div>
+  <div class="card"><h3>Prayer times</h3>
+    <p class="small mut">Batam time (WIB). Singapore is 1 hour ahead.</p>
+    <table id="solat"></table></div>
+  <div class="card"><h3>Emergency</h3>
+    <table class="emg"><tbody>
+    <tr><td>Emergency</td><td><a href="tel:112">112</a></td></tr>
+    <tr><td>Police</td><td><a href="tel:110">110</a></td></tr>
+    <tr><td>Ambulance</td><td><a href="tel:118">118</a></td></tr>
+    <tr><td>Resort front office</td><td><a href="tel:+627784091111">+62 778 409 1111</a></td></tr>
+    <tr><td>Devi (resort)</td><td><a href="https://wa.me/6282168280212" target="_blank" rel="noopener">+62 821-6828-0212</a></td></tr>
+    <tr><td>Donny (transport)</td><td><a href="https://wa.me/6285363011991" target="_blank" rel="noopener">+62 853-6301-1991</a></td></tr>
+    </tbody></table></div>
+  <div class="card"><h3>Money</h3>
+    <div class="row noprint"><button id="fxOpen">S$ ⇄ IDR converter</button></div>
+    <ul class="pts"><li>Compare 2–3 money changers</li><li>Use changers with a KUPVA sign</li><li>Count notes at the counter</li><li>S$ amounts here are a guide</li></ul></div>
   <div class="card"><h3>Before you leave</h3>
-    <ul class="pts"><li>Open this app once on Wi-Fi</li><li>Screenshot the Trip plan, Costs and the menus</li><li>Download the PDFs from the Files tab</li><li>Save the link on your home screen:</li></ul>
-    <table><tbody><tr><td class="b">iPhone</td><td>Safari → Share → Add to Home Screen</td></tr><tr><td class="b">Android</td><td>Chrome → ⋮ menu → Add to Home screen</td></tr></tbody></table></div>
+    <ul class="pts"><li>Open this app once on Wi-Fi</li><li>Screenshot Costs and the menus</li><li>Save the PDFs from Files</li></ul>
+    <table class="emg"><tbody><tr><td>iPhone</td><td>Share → Add to Home Screen</td></tr><tr><td>Android</td><td>⋮ menu → Add to Home screen</td></tr></tbody></table></div>
+  <div hidden><select id="packWho"></select><div id="packList"></div><p id="packCount"></p></div>
 </section>
 
 <section class="panel" id="p-files"><h2>Files &amp; downloads</h2>
@@ -1130,7 +1126,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v64 · 6 Dec 2026';
+ const V='v65 · 6 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2182,6 +2178,13 @@ body,body[data-t]{--pw:1120px!important}
 input.bad{border-color:#c33!important}
 body.spopen{overflow:hidden}
 @media print{#spSheet{display:none!important}}
+
+#p-tools .card,#p-tools .card.rv{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+#p-tools h3{margin:0 0 4px}#p-tools .small{margin:0 0 10px}
+#p-tools .emg td{padding:9px 0;border-bottom:1px solid #eee;font-size:1rem}#p-tools .emg tr:last-child td{border-bottom:0}
+#p-tools .emg td:first-child{color:var(--mut);width:46%}#p-tools .emg td:last-child{font-weight:700;text-align:right}
+#p-tools .emg a{color:var(--teal);text-decoration:none}
+#p-tools .pts{margin:10px 0 0}
 @media print{#bnav,#lxbar{display:none!important}}
 </style>
 <script>
@@ -2221,7 +2224,7 @@ function renderTiles(){let np=0,tp=0,nk=0,tk=0;
  try{const rows=[...DP(),...BAL()],m=SHM('paid2');tp=rows.length;np=rows.filter(r=>m[r.id]&&m[r.id].v).length}catch(e){}
  try{const pm=SHM('pack'),ppl=[...$('#packWho').options].map(o=>o.value||o.textContent);tk=ppl.length;nk=ppl.filter(w=>PACK.every((x,i)=>pm[w+'|'+i]&&pm[w+'|'+i].v)).length}catch(e){}
  const di=dayIdx(),isT=di[1];
- const T=[['grab',ic('bag'),'Order food','Grab, seafood, in-room','','t-eat'],['trip',ic('plan'),'Itinerary',isT?'Day '+(di[0]+1)+' of '+DAYS.length:'9 to 13 Dec','','t-plan'],['tickets',ic('ticket'),'Bookings','Ferry, resort, driver','','t-plan'],['costs',ic('pie'),'Costs','Totals by family','','t-money'],['tools',ring(np,tp),'Payments',np+' of '+tp+' paid',np&&np===tp?' ok':'','t-money','#payList'],['tools',ring(nk,tk),'Packing',nk+' of '+tk+' fully packed',tk&&nk===tk?' ok':'','t-money','#packList'],['spend',ic('money'),'My spending','Private to this phone','','t-money'],['harris',ic('today'),'Resort','Rooms, spa, dining','','t-plan']];
+ const T=[['grab',ic('bag'),'Order food','Grab, seafood, in-room','','t-eat'],['trip',ic('plan'),'Itinerary',isT?'Day '+(di[0]+1)+' of '+DAYS.length:'9 to 13 Dec','','t-plan'],['tickets',ic('ticket'),'Bookings','Ferry, resort, driver','','t-plan'],['costs',ic('pie'),'Costs','Totals by family','','t-money'],['tools',ring(np,tp),'Payments',np+' of '+tp+' paid',np&&np===tp?' ok':'','t-money','#payList'],['spend',ic('money'),'My spending','Private to this phone','','t-money'],['harris',ic('today'),'Resort','Rooms, spa, dining','','t-plan']];
  links.innerHTML='<div class="lxlabel">Jump to</div><div class="lxtg">'+T.map(x=>'<button class="lxtile '+x[5]+(x[4]||'')+'" data-go2="'+x[0]+'"'+(x[6]?' data-sc="'+x[6]+'"':'')+'>'+x[1]+'<span><b>'+x[2]+'</b><small>'+x[3]+'</small></span></button>').join('')+'</div>'}
 const pay=document.createElement('div');pay.className='lxsec';pay.id='lxpayBox';
 today.append(links,quick,dayBox,pay);
