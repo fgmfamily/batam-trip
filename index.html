@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v83 · 9 Dec 2026';
+ const V='v84 · 10 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2402,10 +2402,10 @@ sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target==
  if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
  if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
  if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
- if(t.dataset.save){rd();if(FL().length&&!E.f&&!fsel().length){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
+ if(t.dataset.save){rd();if(FL().length&&!E.f&&!fsel().length){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)||(E.cur!=='SGD'&&v<1)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
-  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};S.fam=E.f||S.fam;const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
-  if(!E.id&&fsel().length>1){const fs=fsel(),sh2=shares(a,fs,E.sm),nm=it.n||'Receipt';sh2.forEach((x,k)=>{const q=Object.assign({},it);q.id=k?id+'-'+x.f:id;q.f=x.f;q.a=x.v;q.oa=cur==='SGD'?Math.round(v*x.v/a*100)/100:x.v;q.n=nm+' (share '+(k+1)+' of '+fs.length+')';q.sp=id;if(k)delete q.li;S.items[q.id]=q});if(E.img)ls.set('expimg.'+id,E.img);S.fam=fs[0]}else{S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img)}save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
+  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};if(!S.fam)S.fam=E.f||fsel()[0]||'';const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
+  if(!E.id&&fsel().length>1){const fs=fsel(),sh2=shares(a,fs,E.sm),nm=it.n||'Receipt';sh2.forEach((x,k)=>{const q=Object.assign({},it);q.id=k?id+'-'+x.f:id;q.f=x.f;q.a=x.v;q.oa=cur==='SGD'?Math.round(v*x.v/a*100)/100:x.v;q.n=nm+' (share '+(k+1)+' of '+fs.length+')';q.sp=id;if(k)delete q.li;S.items[q.id]=q});if(E.img)ls.set('expimg.'+id,E.img);}else{S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img)}save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
 /* ---------- receipts ---------- */
 function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const sg=!/\bRp\b|\bIDR\b/i.test(t)&&/S\$|\bSGD\b|\$/i.test(t);
@@ -2433,7 +2433,7 @@ function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\
   if(a.length&&/[A-Za-z]{2}/.test(rest)){add(l.slice(0,a[0].i),a[a.length-1].v);pend=null;return}
   if(!a.length&&/[A-Za-z]{2}/.test(l)&&l.length>=3)pend=l});
  const mer=lines.slice(0,10).find(l=>/\b[A-Za-z]{3,}\b/.test(l)&&(l.match(/[A-Za-z]/g)||[]).length>=6&&!/^\W*\d/.test(l)&&/\b[A-Za-z]{4,}\b/.test(l)&&!SKIP.test(l)&&!/sip of|toast to|tradition|welcome|selamat|thank|server|cashier|\bpos\b|\bpax\b|\bdec\b|\btbl\b/i.test(l))||'';
- return{amt,subv,allv:amts(t).map(o=>o.v),items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
+ return{amt,subv,tk:cand.length>0&&amt===Math.max(...cand),allv:amts(t).map(o=>o.v),items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
 window.__exParse=parse;window.__exMerge=ts=>mergeP(ts.map(t=>({t,p:parse(t)})));window.__exPrep=(f)=>shrink(f,3200,.9,1300).then(b=>prep(b.canvas).toDataURL('image/png'));window.__spOpen=x=>openSheet(x);
 const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 function shrink(file,max,q,minW){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{let k=Math.min(1,max/Math.max(im.width,im.height));if(minW&&Math.min(im.width,im.height)*k<minW)k=Math.min(minW/Math.min(im.width,im.height),max/Math.max(im.width,im.height),3);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:c.toDataURL('image/jpeg',q),canvas:c})};im.onerror=()=>no(new Error('img'));im.src=u})}
@@ -2451,13 +2451,13 @@ function prep(cv){const w=cv.width,h=cv.height,c=document.createElement('canvas'
  const dark=sum/N<110;
  for(let y=0;y<h;y++){const fy=Math.min(sh-1,y/f);for(let xx=0;xx<w;xx++){const bg=A[(fy|0)*sw+Math.min(sw-1,(xx/f)|0)]||1;let v=g[y*w+xx]/bg*255;v=v>255?255:v;v=(v-60)*(255/150);v=v<0?0:v>255?255:v;if(dark)v=255-v;const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=v}}
  x.putImageData(im,0,0);return c}
-function cleanP(p){const big=Math.max(p.amt||0,p.subv||0),tot=new Set([p.amt,p.subv].filter(Boolean));const bad=i=>/^\W*(?:t[o0]t|tota|subt|sub\s?t|grand|jumlah|amount|balance|change|cash|tunai)/i.test(i.n)||(p.items.length>2&&(tot.has(i.a)||(big&&i.a>=big*.9)));if(p.items.some(bad))p.items=p.items.filter(i=>!bad(i))}
+function cleanP(p){const big=Math.max(p.amt||0,p.subv||0),tot=new Set([p.amt,p.subv].filter(Boolean));const bad=i=>/^\W*(?:t[o0]t|tota|subt|sub\s?t|grand|jumlah|amount|balance|change|cash|tunai)/i.test(i.n)||(p.items.length>2&&(tot.has(i.a)||(big&&i.a>=big*.995)));if(p.items.some(bad))p.items=p.items.filter(i=>!bad(i))}
 function mergeP(out){const ps=out.map(o=>o.p);let base=ps.slice().sort((a,b)=>b.items.length-a.items.length||(b.merchant?1:0)-(a.merchant?1:0))[0];if(!base)return null;base=Object.assign({},base,{items:base.items.slice()});
  const un=[...new Set([].concat(...ps.map(p=>p.allv)))],subv=Math.max(0,...ps.map(p=>p.subv||0));
  base.merchant=(ps.find(p=>p.merchant&&/[A-Za-z]{4,}.*\s.*[A-Za-z]{3,}/.test(p.merchant))||base).merchant||base.merchant;
  if(subv){const tol=base.cur==='SGD'?.1:100;const ch=un.filter(v=>v<subv*.4&&!base.items.some(i=>i.a===v&&!/service|tax|pb1/i.test(i.n))&&v!==subv).slice(0,6),big=un.filter(v=>v>subv).sort((a,b)=>b-a);
   const subs=[];for(let i=0;i<ch.length;i++){subs.push([ch[i]]);for(let j=i+1;j<ch.length;j++){subs.push([ch[i],ch[j]]);for(let k=j+1;k<ch.length;k++)subs.push([ch[i],ch[j],ch[k]])}}
-  for(const T of big){const m=subs.find(a=>Math.abs(a.reduce((q,v)=>q+v,0)+subv-T)<=tol);if(m){const other=[].concat(...ps.map(p=>p.items));base.items=base.items.filter(i=>!/service|tax|pb1/i.test(i.n));m.forEach(v=>{const o=other.find(i=>i.a===v&&/service|tax|pb1/i.test(i.n));base.items.push(o||{n:'Service / tax',a:v})});const df=Math.round((T-subv-m.reduce((q,v)=>q+v,0))*100)/100;if(df)base.items.push({n:'Rounding',a:df});base.amt=T;break}}}
+  for(const T of big){const m=subs.find(a=>Math.abs(a.reduce((q,v)=>q+v,0)+subv-T)<=tol);if(m){const other=[].concat(...ps.map(p=>p.items));base.items=base.items.filter(i=>!/service|tax|pb1/i.test(i.n));m.forEach(v=>{const o=other.find(i=>i.a===v&&/service|tax|pb1/i.test(i.n));base.items.push(o||{n:'Service / tax',a:v})});const df=Math.round((T-subv-m.reduce((q,v)=>q+v,0))*100)/100;if(df)base.items.push({n:'Rounding',a:df});base.amt=T;base.tk=1;break}}}
  cleanP(base);return base}
 const sumI=p=>p.items.reduce((q,i)=>q+i.a,0);
 const okP=p=>p.items.length>0&&p.amt&&Math.abs(sumI(p)-p.amt)<=Math.max(.5,p.amt*.005);
@@ -2467,13 +2467,18 @@ function applyP(p){cleanP(p);if(p.items.length&&p.amt){const g=p.amt-sumI(p);if(
  else if(p.items.length){E.amt=String(sm);E.scan='Check every line against the photo. Lines add up to '+sm.toLocaleString('en-US')+(p.amt?' but the total read is '+p.amt.toLocaleString('en-US'):'')+'.'}
  else{E.amt=p.amt?String(p.amt):'';E.scan='No lines could be read. Fix the text below and tap Read lines again, or add the lines yourself.'}
  if(p.merchant&&!E.n)E.n=p.merchant}
+let scanning=0;
 async function scan(file){
+ if(scanning)return;scanning=1;const tm=setTimeout(()=>{scanning=0},240000);
  try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
-  const big=await shrink(file,3200,.9,1300);const cv=prep(big.canvas);
-  await loadT();const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone (about 30 seconds)… '+Math.round(m.progress*100)+'%'}}});
-  const out=[];try{for(const [psm,im] of [['4',cv],['6',cv],['6',big.canvas]]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const r=await w.recognize(im);const p=parse(r.data.text);out.push({t:r.data.text,p});if(out.length===3)break}}finally{try{await w.terminate()}catch(e){}}
-  if(!E)return;const m=mergeP(out);E.raw=out.slice().sort((a,b)=>b.p.items.length-a.p.items.length)[0].t;applyP(m);drawSheet()
- }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Add the lines yourself: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
+  const big=await shrink(file,2400,.9,1300);const cv=prep(big.canvas);
+  let pass=0;const show=m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt, step '+pass+'… '+Math.round(m.progress*100)+'%. Please keep this page open.'}};
+  await Promise.race([loadT(),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),40000))]);
+  const w=await Promise.race([Tesseract.createWorker('eng',1,{logger:show}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),60000))]);
+  const out=[];let m=null;
+  try{for(const [psm,im] of [['4',cv],['6',cv],['6',big.canvas]]){if(!E)break;if(pass>=2&&m&&okP(m)&&m.tk)break;pass++;await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const r=await Promise.race([w.recognize(im),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),90000))]);const p=parse(r.data.text);out.push({t:r.data.text,p});m=mergeP(out)}}finally{try{await w.terminate()}catch(e){}clearTimeout(tm);scanning=0}
+  if(!E||!m)return;E.raw=out.slice().sort((a,b)=>b.p.items.length-a.p.items.length)[0].t;applyP(m);drawSheet()
+ }catch(err){clearTimeout(tm);scanning=0;if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Add the lines yourself: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
 /* ---------- sharing (encrypted) ---------- */
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
