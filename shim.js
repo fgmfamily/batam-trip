@@ -32,7 +32,7 @@
       async delete(){if(!adminPass)throw new Error('Organiser sign-in needed');const id=path.split('/')[1];await rest('rpc/admin_delete_doc',{method:'POST',body:JSON.stringify({pass:adminPass,doc_id:id})});setTimeout(()=>pull('site'),300)}}},
     collection(col){return{onSnapshot(cb){(watchers[col]=watchers[col]||[]).push(s=>cb(snapObj(s)));const c=get('snap.'+col,null);if(c)setTimeout(()=>cb(snapObj(c)),0);pull(col);return()=>{}}}}};
   const tick=()=>{if(document.visibilityState==='visible'){flush();Object.keys(watchers).forEach(pull)}};
-  if(ON){setInterval(tick,8000);addEventListener('online',tick);document.addEventListener('visibilitychange',tick)}
+  if(ON){setInterval(tick,8000);setInterval(()=>{if(document.visibilityState==='visible'){flush();['plans','orders'].forEach(c=>watchers[c]&&pull(c))}},3000);addEventListener('online',tick);document.addEventListener('visibilitychange',tick)}
   window.__tripAdmin={
     async login(pass){if(!ON)throw new Error('Sharing is not set up yet');const ok=await rest('rpc/admin_check',{method:'POST',body:JSON.stringify({pass})});if(ok!==true)throw new Error('Wrong passcode');adminPass=pass;isAdmin=true;put('admin',pass)},
     logout(){adminPass='';isAdmin=false;put('admin','')},

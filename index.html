@@ -1126,7 +1126,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v67 · 9 Dec 2026';
+ const V='v69 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2276,6 +2276,11 @@ const mineN=()=>Object.values(S.items).filter(x=>!x.x);
 if(typeof costs==='function'){const _c=costs;costs=function(id){const r=_c(id);r.v=r.v||{};r.det=r.det||{};const l=mineN().filter(x=>(x.f||S.fam)===id),m=l.reduce((q,x)=>q+x.a,0);r.v.mys=m;if(m)r.det.mys='Only on phones in your household · '+l.length+' item'+(l.length===1?'':'s');return r}}
 const refresh=()=>{try{if(typeof renderCosts==='function')renderCosts()}catch(e){}};
 let flt='',E=null,joinCode='';
+const sync={sent:0,err:'',got:0};
+const hm=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+const linkOf=()=>location.origin+location.pathname+'#join='+S.code;
+function statTxt(){const n=Object.keys(S.peers||{}).length;return (sync.err?'Not sent: '+sync.err+'. ':sync.sent?'Sent to the shared server at '+hm(sync.sent)+'. ':'Not sent yet. ')+(n?n+' other device'+(n>1?'s':'')+' joined'+(sync.got?', last update received '+hm(sync.got):', nothing received yet')+'.':'No other device has joined yet.')+' Receipt photos stay on the phone that took them.'}
+function updStat(){const el=document.getElementById('spStat');if(el)el.textContent=statTxt()}
 const FL=()=>(typeof FAMS!=='undefined'&&FAMS)||[];
 const fname=id=>{const f=FL().find(f=>f.id===id);return f?f.name:''};
 const famsN=()=>new Set(Object.values(S.items).filter(x=>!x.x).map(x=>x.f||S.fam)).size;
@@ -2318,13 +2323,13 @@ function shareHtml(){
   return `<div class="card spshare"><div class="hrow"><h3>Household sharing</h3><span class="pill ok">On</span></div>
   <p class="note2">Only phones with this code can open your spending. An encrypted copy passes between your phones, and nobody else can read it.</p>
   <div class="spcode"><b>${esc(S.code)}</b><button class="cpyb" data-cp="${esc(S.code)}">Copy</button></div>
-  <p class="note2">${n?n+' other phone'+(n>1?'s':'')+' connected. ':'Waiting for the other phone to join. '}Photos of receipts stay on the phone that took them.</p>
-  <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join our private Batam trip spending list.\n1. Tap this link: '+location.origin+location.pathname+'#join='+S.code+'\n2. Tap Join.\nOnly people with this link can see it. Do not forward it.')}">Send code by WhatsApp</a><button class="btn ghost sm" id="spStop">Stop sharing</button></div></div>`}
+  <p class="note2" id="spStat">${statTxt()}</p>
+  <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join our private Batam trip spending list.\n1. Tap this link: '+location.origin+location.pathname+'#join='+S.code+'\n2. Tap Join.\nOnly people with this link can see it. Do not forward it.')}">Send code by WhatsApp</a><button class="btn ghost sm" id="spSync">Sync now</button><button class="cpyb" data-cp="${esc(linkOf())}">Copy link</button><button class="btn ghost sm" id="spStop">Stop sharing</button></div></div>`}
  return `<div class="card spshare"><h3>Share with a household member</h3>
   <p class="note2">Add your partner or parent so you both add to the same private list. Nobody else sees it. ${can?'':'(Needs the live connection, which is not available right now.)'}</p>
   <div class="spnm"><input id="spName" placeholder="Your name (shown next to what you add)" value="${esc(S.name)}"></div>
   <div class="row"><button class="btn sm" id="spMk"${can?'':' disabled'}>Create a sharing code</button></div>
-  <details class="spj"><summary>Join with a code</summary><div class="ga"><input id="spJoin" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"><button class="btn sm" id="spJb"${can?'':' disabled'}>Join</button></div><p class="note2" id="spJm"></p></details></div>`;
+  <details class="spj" open><summary>Join with a code</summary><div class="ga"><input id="spJoin" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"><button class="btn sm" id="spJb"${can?'':' disabled'}>Join</button></div><p class="note2" id="spJm"></p></details></div>`;
 }
 /* ---------- sheet ---------- */
 const sh=document.createElement('div');sh.id='spSheet';sh.className='spo';sh.hidden=true;document.body.appendChild(sh);
@@ -2418,12 +2423,12 @@ async function K(){const c=norm(S.code);if(kc[c])return kc[c];const te=new TextE
 const b64=u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)},unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function enc(){const {k}=await K(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({i:S.items}))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64(o)}
 async function dec(s){const {k}=await K(),a=unb(s),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12));return JSON.parse(new TextDecoder().decode(pt)).i||{}}
-async function push(force){if(!S.code)return;const j=JSON.stringify(S.items);if(!force&&j===S.pushed&&window.__exBlob)return;
- try{const c=await enc(),{h}=await K();window.__exBlob={h,c,t:Date.now()};S.pushed=j;save();if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(e){S.pushed=''}}
+async function push(force){if(!S.code)return;const j=JSON.stringify(S.items);if(!force&&j===S.pushed&&window.__exBlob&&!sync.err)return;
+ try{const c=await enc(),{h}=await K();window.__exBlob={h,c,t:Date.now()};S.blob=window.__exBlob;if(!canSync())throw new Error('not connected to the shared server yet');const d=cloudDoc(),sz=JSON.stringify(d).length;if(sz>50000)throw new Error('too much data to share ('+Math.round(sz/1000)+' KB). Delete some old items');await DB.doc('plans/'+uidOf()).set(d);S.pushed=j;sync.sent=Date.now();sync.err='';save()}catch(e){sync.err=String((e&&e.message)||e||'failed').slice(0,90);S.pushed=''}updStat()}
 async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof PLANS!=='undefined'&&PLANS)||[];
- for(const d of docs){const e=d&&d.ex;if(!e||e.h!==S.hid)continue;const u=d.picks&&d.picks.uid;if(!u||u===uidOf())continue;if((S.seen[u]||0)>=e.t)continue;
-  try{const its=await dec(e.c);for(const id in its){const a=its[id],b=S.items[id];if(!b||(a.u||0)>(b.u||0)){S.items[id]=a;ch=true}}S.seen[u]=e.t;S.peers[u]=e.t;ch=true}catch(err){}}
- if(ch){save();if(!root.querySelector('input:focus')&&sh.hidden)render();push()}}
+ for(const d of docs){const e=d&&d.ex;if(!e||e.h!==S.hid)continue;const u=d.picks&&d.picks.uid;if(!u||u===uidOf())continue;S.peers[u]=e.t;if((S.seen[u]||0)>=e.t)continue;
+  try{const its=await dec(e.c);for(const id in its){const a=its[id],b=S.items[id];if(!b||(a.u||0)>(b.u||0)){S.items[id]=a;ch=true}}S.seen[u]=e.t;sync.got=Date.now();ch=true}catch(err){}}
+ if(ch){save();if(!root.querySelector('input:focus')&&sh.hidden)render();push()}updStat()}
 window.__exPull=pull;window.__exState=()=>S;
 async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
 root.addEventListener('click',async e=>{const t=e.target.closest('button,label');if(!t)return;
@@ -2436,13 +2441,15 @@ root.addEventListener('click',async e=>{const t=e.target.closest('button,label')
  if(t.id==='spCopy'){const all=live().sort((a,b)=>(a.d||'').localeCompare(b.d||''));const tx='My Batam trip spending\n'+all.map(x=>dl(x.d)+' · '+(x.n||CM[x.c][1])+' · '+idr(x.a)+(x.li?'\n'+x.li.map(i=>'   - '+i.n+' '+i.a).join('\n'):'')).join('\n')+'\nTotal: '+idr(all.reduce((s,x)=>s+x.a,0))+' ('+sgd(all.reduce((s,x)=>s+x.a,0))+')';(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy summary',1400)},()=>window.prompt('Copy this:',tx));return}
  if(t.id==='spMk'){const nm=document.getElementById('spName').value.trim();await start(mkcode(),nm);return}
  if(t.id==='spJb'){const c=norm(document.getElementById('spJoin').value),m=document.getElementById('spJm');if(c.length!==16){m.textContent='The code has 16 letters and numbers.';return}m.textContent='Joining…';await start(c,document.getElementById('spName').value.trim()||S.name);return}
- if(t.id==='spStop'){S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
+ if(t.id==='spSync'){t.textContent='Syncing…';await push(true);await pull();t.textContent='Sync now';updStat();return}
+ if(t.id==='spStop'){S.blob=null;S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
 });
 root.addEventListener('change',e=>{if((e.target.id==='spFile'||e.target.id==='spFile2')&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
 window.__spTotal=()=>live().reduce((s,x)=>s+x.a,0);
 render();setTimeout(refresh,400);
-if(S.code){K().then(async k=>{if(S.hid!==k.h){S.hid=k.h;save()}window.__exBlob=null;await push(true);pull()})}
-setInterval(pull,6000);
+window.__exBlob=S.blob||null;
+if(S.code){K().then(async k=>{if(S.hid!==k.h){S.hid=k.h;save()}await push(true);pull()})}
+setInterval(pull,6000);setInterval(()=>{if(S.code&&(sync.err||!sync.sent))push(true);updStat()},10000);{let lc=canSync();setInterval(()=>{const c=canSync();if(c!==lc){lc=c;if(!root.querySelector('input:focus')&&sh.hidden)render()}},2000)}
 {const m=(window.__joinHash||location.hash).match(/^#join=([A-Za-z0-9\-]{16,24})/);if(m){joinCode=norm(m[1]);try{history.replaceState(null,'',location.pathname+'#spend')}catch(e){}render();setTimeout(()=>{try{go('spend')}catch(e){}},700)}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#spend')render()});
 })();
