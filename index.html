@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>window.__joinHash=location.hash||''</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#0a6577"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>Batam Family Trip · 9–13 Dec 2026</title>
@@ -1126,7 +1126,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v65 · 6 Dec 2026';
+ const V='v67 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2177,6 +2177,15 @@ body,body[data-t]{--pw:1120px!important}
 .spsave{width:100%;margin-top:10px}.spdel{display:block;margin:6px auto 0;color:#a33}
 input.bad{border-color:#c33!important}
 body.spopen{overflow:hidden}
+.spbk{display:grid;gap:2px;margin-top:6px;text-align:left}
+.spr{display:flex;align-items:center;gap:8px;width:100%;background:transparent!important;border:0;border-radius:10px;padding:9px 10px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:none!important;transform:none!important}
+.spr span{flex:1;text-align:left}.spr em{font-style:normal;font-weight:600}.spr small{color:var(--mut);width:36px;text-align:right}
+.spr.on{background:#e6efe9!important}.spr u{width:9px;height:9px;border-radius:50%;display:inline-block;text-decoration:none;flex:none}
+.spbh{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:10px 10px 2px}
+.spact{grid-template-columns:1fr 1fr!important}.spadd{grid-column:1/-1}
+.spjoin{border:2px solid var(--teal)}.spjoin input{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:11px 12px;font:inherit;margin:6px 0}
+.spraw summary{cursor:pointer;color:var(--teal);margin:8px 0}.spraw textarea{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:10px;font:inherit;font-size:.85rem}
+.splt{font-size:.9rem;margin:8px 0 4px;color:var(--mut)}.splt b{color:var(--ink)}.spwho small{display:block;margin-top:8px;color:var(--mut)}.bad2{color:#c33}
 @media print{#spSheet{display:none!important}}
 
 #p-tools .card,#p-tools .card.rv{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
@@ -2263,9 +2272,13 @@ const CM=Object.fromEntries(SPC.map(c=>[c[0],c]));
 let S=Object.assign({items:{},code:'',hid:'',name:'',seen:{},pushed:'',peers:{},fam:''},ls.get('exp',{}));
 if(typeof CATS!=='undefined'&&!CATS.some(c=>c[0]==='mys'))CATS.push(['mys','My spending (private)','#2f7d57']);
 const mineN=()=>Object.values(S.items).filter(x=>!x.x);
-if(typeof costs==='function'){const _c=costs;costs=function(id){const r=_c(id);r.v=r.v||{};r.det=r.det||{};const l=mineN(),m=(S.fam&&id===S.fam)?l.reduce((q,x)=>q+x.a,0):0;r.v.mys=m;if(m)r.det.mys='Only on this phone · '+l.length+' item'+(l.length===1?'':'s');return r}}
+{let ch=false;Object.values(S.items).forEach(x=>{if(!x.x&&!x.f&&S.fam){x.f=S.fam;ch=true}});if(ch)ls.set('exp',S)}
+if(typeof costs==='function'){const _c=costs;costs=function(id){const r=_c(id);r.v=r.v||{};r.det=r.det||{};const l=mineN().filter(x=>(x.f||S.fam)===id),m=l.reduce((q,x)=>q+x.a,0);r.v.mys=m;if(m)r.det.mys='Only on phones in your household · '+l.length+' item'+(l.length===1?'':'s');return r}}
 const refresh=()=>{try{if(typeof renderCosts==='function')renderCosts()}catch(e){}};
-let flt='',E=null;
+let flt='',E=null,joinCode='';
+const FL=()=>(typeof FAMS!=='undefined'&&FAMS)||[];
+const fname=id=>{const f=FL().find(f=>f.id===id);return f?f.name:''};
+const famsN=()=>new Set(Object.values(S.items).filter(x=>!x.x).map(x=>x.f||S.fam)).size;
 const save=()=>ls.set('exp',S);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rate=()=>(typeof FX!=='undefined'&&FX.rate)||12000;
@@ -2282,21 +2295,23 @@ const cam='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 function render(){
  const all=live().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||0)-(a.u||0));
  const tot=all.reduce((s,x)=>s+x.a,0),td=all.filter(x=>x.d===today()).reduce((s,x)=>s+x.a,0);
- const shown=flt?all.filter(x=>x.c===flt):all;
+ const shown=!flt?all:flt.startsWith('f:')?all.filter(x=>(x.f||S.fam)===flt.slice(2)):all.filter(x=>x.c===flt.slice(2));
+ const byF={};all.forEach(x=>{const k=x.f||S.fam||'';byF[k]=(byF[k]||0)+x.a});
  const by={};SPC.forEach(c=>by[c[0]]=0);all.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
- let h=`<div class="spw"><div class="sppriv">${lock}<div><b>Private to this phone</b><span>Everything you add here is counted in your family's trip costs. It is saved only on this phone.</span></div></div>
+ let h=`<div class="spw">${joinBanner()}<div class="sppriv">${lock}<div><b>${S.code?'Private to your household':'Private to this phone'}</b><span>Everything you add here is counted in your family's trip costs. ${S.code?'Only phones with your sharing link can see it.':'It is saved only on this phone.'}</span></div></div>
  <div class="card sptot"><small>Total spent so far</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${all.length} item${all.length===1?'':'s'}${td?' · today '+idr(td):''}</div>
- ${fam()}${tot?`<div class="spbar">${SPC.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spcats"><button data-f="" class="${flt?'':'on'}">All</button>${SPC.filter(c=>by[c[0]]>0).map(c=>`<button data-f="${c[0]}" class="${flt===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]} <small>${idr(by[c[0]]).replace('IDR ','')}</small></button>`).join('')}</div>`:''}</div>
- <div class="spact"><button class="btn" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Scan receipt<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label></div>`;
+ ${tot?`<div class="spbar">${SPC.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spbk"><button data-f="" class="spr ${flt?'':'on'}"><span>All</span><em>${idr(tot)}</em></button>${SPC.filter(c=>by[c[0]]>0).map(c=>`<button data-f="c:${c[0]}" class="spr ${flt==='c:'+c[0]?'on':''}"><u style="background:${c[2]}"></u><span>${c[1]}</span><em>${idr(by[c[0]])}</em><small>${Math.round(by[c[0]]/tot*100)}%</small></button>`).join('')}${Object.keys(byF).filter(k=>k).length>1?'<div class="spbh">By family</div>'+Object.keys(byF).filter(k=>k).map(k=>`<button data-f="f:${k}" class="spr ${flt==='f:'+k?'on':''}"><span>${esc(fname(k)||'Not set')}</span><em>${idr(byF[k])}</em><small>${Math.round(byF[k]/tot*100)}%</small></button>`).join(''):''}</div>`:''}</div>
+ <div class="spact"><button class="btn spadd" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Take photo<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label><label class="btn ghost spscan">Choose picture<input type="file" accept="image/*" id="spFile2" hidden></label></div>`;
  if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
  else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
-  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
+  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${famsN()>1?' · '+esc(fname(x.f||S.fam)):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
   h+=`<div class="sptools"><button class="lnk" id="spCopy">Copy summary</button></div>`}
  h+=shareHtml()+'</div>';
  root.innerHTML=h;refresh();
 }
 function fam(){const F=(typeof FAMS!=='undefined'&&FAMS)||[];if(!F.length)return '';const cur=F.find(f=>f.id===S.fam);
  return `<div class="spfam"><small>${cur?'Added to Costs under <b>'+esc(cur.name)+'</b> on this phone. Change:':'Which family are you? Pick one to add this to your family total in Costs.'}</small><div class="spcats">${F.map(f=>`<button data-fam="${f.id}" class="${S.fam===f.id?'on':''}">${esc(f.name)}</button>`).join('')}</div></div>`}
+function joinBanner(){return joinCode?`<div class="card spjoin"><b>Join the shared spending list?</b><p class="note2">You and the person who sent this will both see and add to the same private list. Nobody else can.</p><input id="spJname" placeholder="Your name (e.g. Abah)" value="${esc(S.name)}"><div class="row"><button class="btn sm" data-jn="1">Join</button><button class="lnk" data-jx="1">Not now</button></div></div>`:''}
 function shareHtml(){
  const can=canSync();
  if(S.code){const n=Object.keys(S.peers||{}).length;
@@ -2304,7 +2319,7 @@ function shareHtml(){
   <p class="note2">Only phones with this code can open your spending. An encrypted copy passes between your phones, and nobody else can read it.</p>
   <div class="spcode"><b>${esc(S.code)}</b><button class="cpyb" data-cp="${esc(S.code)}">Copy</button></div>
   <p class="note2">${n?n+' other phone'+(n>1?'s':'')+' connected. ':'Waiting for the other phone to join. '}Photos of receipts stay on the phone that took them.</p>
-  <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join my private Batam trip spending list.\nOpen '+location.origin+location.pathname+' then Money > My spending > Join with a code.\nCode: '+S.code+'\nKeep this code private.')}">Send code by WhatsApp</a><button class="btn ghost sm" id="spStop">Stop sharing</button></div></div>`}
+  <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Join our private Batam trip spending list.\n1. Tap this link: '+location.origin+location.pathname+'#join='+S.code+'\n2. Tap Join.\nOnly people with this link can see it. Do not forward it.')}">Send code by WhatsApp</a><button class="btn ghost sm" id="spStop">Stop sharing</button></div></div>`}
  return `<div class="card spshare"><h3>Share with a household member</h3>
   <p class="note2">Add your partner or parent so you both add to the same private list. Nobody else sees it. ${can?'':'(Needs the live connection, which is not available right now.)'}</p>
   <div class="spnm"><input id="spName" placeholder="Your name (shown next to what you add)" value="${esc(S.name)}"></div>
@@ -2313,30 +2328,36 @@ function shareHtml(){
 }
 /* ---------- sheet ---------- */
 const sh=document.createElement('div');sh.id='spSheet';sh.className='spo';sh.hidden=true;document.body.appendChild(sh);
-function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',scan:'',img:'',li:[]},x||{});E.li=(E.li||[]).map(i=>({n:i.n,a:i.a}));
+function rd(){if(!E)return;const g=i=>document.getElementById(i);if(g('spA'))E.amt=g('spA').value;if(g('spN'))E.n=g('spN').value;if(g('spD'))E.d=g('spD').value;if(g('spRaw'))E.raw=g('spRaw').value}
+function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',scan:'',img:'',li:[],f:S.fam||'',raw:'',rt:0,msg:''},x||{});E.f=(x&&x.f)||S.fam||'';E.li=(E.li||[]).map(i=>({n:i.n,a:i.a}));
  if(x&&x.id){E.amt=x.cur==='SGD'?String(x.oa):String(Math.round(x.a));E.img=IMG(x.id)}
  drawSheet();sh.hidden=false;document.body.classList.add('spopen')}
 function closeSheet(){sh.hidden=true;E=null;document.body.classList.remove('spopen')}
 function drawSheet(){const ed=!!E.id;
  sh.innerHTML=`<div class="spbox" role="dialog"><div class="hrow"><h3>${ed?'Edit spending':E.scan!==''&&E.img?'Receipt':'Add spending'}</h3><button class="spx" data-x="1" aria-label="Close">×</button></div>
  ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
- ${E.li&&E.li.length?`<div class="spli"><b>Items on receipt</b>${E.li.map((i,k)=>`<div class="spl"><input data-ln="${k}" value="${esc(i.n)}"><input data-la="${k}" inputmode="decimal" value="${esc(i.a)}"><button data-lx="${k}" aria-label="Remove line">×</button></div>`).join('')}<button class="lnk" data-lsum="1">Total = sum of lines</button></div>`:''}
+ ${E.li&&E.li.length||E.img?`<div class="spli"><b>Items on receipt</b>${(E.li||[]).map((i,k)=>`<div class="spl"><input data-ln="${k}" value="${esc(i.n)}"><input data-la="${k}" inputmode="decimal" value="${esc(i.a)}"><button data-lx="${k}" aria-label="Remove line">×</button></div>`).join('')}<div class="splt">${E.li&&E.li.length?'Lines add up to <b>'+(Math.round(E.li.reduce((q,i)=>q+(+i.a||0),0)*100)/100).toLocaleString('en-US')+'</b>'+(E.rt?' · total read: <b>'+E.rt.toLocaleString('en-US')+'</b>':''):'No lines yet'}</div><button class="lnk" data-ladd="1">+ Add a line</button>${E.li&&E.li.length?'<button class="lnk" data-lsum="1">Total = sum of lines</button>':''}</div>`:''}
+ ${E.raw?`<details class="spraw"><summary>What the phone read (fix it, then read again)</summary><textarea id="spRaw" rows="8">${esc(E.raw)}</textarea><button class="btn ghost sm" data-reread="1">Read lines again</button></details>`:''}
  <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
  <div class="spcc">${SPC.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
+ ${FL().length?`<div class="spwho"><small>Whose spending is this?${E.msg?' <b class="bad2">'+esc(E.msg)+'</b>':''}</small><div class="spcc">${FL().map(f=>`<button data-ff="${f.id}" class="${E.f===f.id?'on':''}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
  <input id="spN" placeholder="What was it? (e.g. lunch at mall)" value="${esc(E.n)}"><input id="spD" type="date" value="${esc(E.d)}">
  <button class="btn spsave" data-save="1">${ed?'Save changes':'Add to my spending'}</button>${ed?'<button class="lnk spdel" data-del="1">Delete this item</button>':''}
  <p class="note2">Counted in your trip total. Saved only on this phone.</p></div>`}
 sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.ln!==undefined)E.li[t.dataset.ln].n=t.value;if(t.dataset.la!==undefined)E.li[t.dataset.la].a=parseFloat(String(t.value).replace(/,/g,''))||0});
 sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===sh){closeSheet();return}if(!t)return;
  if(t.dataset.x){closeSheet();return}
+ if(t.dataset.ff){rd();E.f=t.dataset.ff;E.msg='';drawSheet();return}
+ if(t.dataset.ladd){rd();E.li.push({n:'',a:0});drawSheet();return}
+ if(t.dataset.reread){rd();applyP(parse(E.raw));drawSheet();return}
  if(t.dataset.lx!==undefined){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.li.splice(+t.dataset.lx,1);drawSheet();return}
  if(t.dataset.lsum){E.n=document.getElementById('spN').value;E.amt=String(E.li.reduce((q,i)=>q+(+i.a||0),0));drawSheet();return}
  if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
  if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
  if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
- if(t.dataset.save){const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
+ if(t.dataset.save){rd();if(FL().length&&!E.f){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
-  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',s:E.img?'r':'m'};const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
+  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:E.f||S.fam||'',s:E.img?'r':'m'};S.fam=E.f||S.fam;const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
   S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img);save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
 /* ---------- receipts ---------- */
 function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -2361,17 +2382,29 @@ function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\
   if(a.length&&/[A-Za-z]{2}/.test(rest)){add(l.slice(0,a[0].i),a[a.length-1].v);pend=null;return}
   if(!a.length&&/[A-Za-z]{2}/.test(l)&&l.length>=3)pend=l});
  const mer=lines.slice(0,2).find(l=>/[A-Za-z]{3,}/.test(l)&&!/^\W*\d/.test(l)&&!SKIP.test(l))||'';
- return{amt,items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
+ return{amt,allv:amts(t).map(o=>o.v),items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
 window.__exParse=parse;window.__spOpen=x=>openSheet(x);
 const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 function shrink(file,max,q,minW){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{let k=Math.min(1,max/Math.max(im.width,im.height));if(minW&&Math.min(im.width,im.height)*k<minW)k=Math.min(minW/Math.min(im.width,im.height),max/Math.max(im.width,im.height),3);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:c.toDataURL('image/jpeg',q),canvas:c})};im.onerror=()=>no(new Error('img'));im.src=u})}
+function prep(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);const im=x.getImageData(0,0,c.width,c.height),d=im.data,h=new Uint32Array(256);let sum=0;
+ for(let i=0;i<d.length;i+=4){const g=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;d[i]=g;h[g]++;sum+=g}
+ const n=c.width*c.height,inv=sum/n<110;let lo=0,hi=255,q=0;for(let i=0;i<256;i++){q+=h[i];if(q>n*.02){lo=i;break}}q=0;for(let i=255;i>=0;i--){q+=h[i];if(q>n*.02){hi=i;break}}
+ const k=hi>lo+20?255/(hi-lo):1;for(let i=0;i<d.length;i+=4){let g=(d[i]-lo)*k;g=g<0?0:g>255?255:g;if(inv)g=255-g;d[i]=d[i+1]=d[i+2]=g}x.putImageData(im,0,0);return c}
+const sumI=p=>p.items.reduce((q,i)=>q+i.a,0);
+const okP=p=>p.items.length>0&&p.amt&&Math.abs(sumI(p)-p.amt)<=Math.max(.5,p.amt*.005);
+function applyP(p){const sm=Math.round(sumI(p)*100)/100;E.li=p.items;E.rt=p.amt||0;if(p.cur)E.cur=p.cur;
+ const hit=p.allv&&p.allv.some(v=>Math.abs(v-sm)<.02);
+ if(okP(p)||hit){E.amt=String(okP(p)?p.amt:sm);E.scan=p.items.length+' lines found and they add up to the total.'}
+ else if(p.items.length){E.amt=String(sm);E.scan='Check every line against the photo. Lines add up to '+sm.toLocaleString('en-US')+(p.amt?' but the total read is '+p.amt.toLocaleString('en-US'):'')+'.'}
+ else{E.amt=p.amt?String(p.amt):'';E.scan='No lines could be read. Fix the text below and tap Read lines again, or add the lines yourself.'}
+ if(p.merchant&&!E.n)E.n=p.merchant}
 async function scan(file){
  try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
-  const big=await shrink(file,3200,.9,1300);
-  await loadT();const r=await Tesseract.recognize(big.canvas,'eng',{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone… '+Math.round(m.progress*100)+'%'}}});
-  const p=parse(r.data.text);if(!E)return;const sm2=p.items.reduce((q,i)=>q+i.a,0),bad=p.items.length&&p.amt&&Math.abs(sm2-p.amt)>Math.max(.5,p.amt*.005);E.scan=p.amt?(p.items.length?(bad?'Lines add up to '+(Math.round(sm2*100)/100)+' but the receipt total is '+p.amt+'. Some lines may be missing or misread: please check against the photo.':p.items.length+' lines found and they add up to the total.')+' The photo is not uploaded.':'Check the amount below before you add it. The photo is not uploaded.'):'Could not find a total. Type the amount: the photo is still saved on this phone.';
-  E.li=p.items;if(p.items.length){const sm=p.items.reduce((q,i)=>q+i.a,0);if(!p.amt||sm<=p.amt*1.5)p.amt=p.amt||sm}if(p.amt){E.amt=String(p.amt);E.cur=p.cur}if(p.merchant)E.n=p.merchant;drawSheet()
- }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Type the amount: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
+  const big=await shrink(file,3200,.9,1300);const cv=prep(big.canvas);
+  await loadT();const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone… '+Math.round(m.progress*100)+'%'}}});
+  const out=[];try{for(const psm of ['6','4']){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const r=await w.recognize(cv);const p=parse(r.data.text);out.push({t:r.data.text,p});if(okP(p))break}}finally{try{await w.terminate()}catch(e){}}
+  if(!E)return;let best=out.find(o=>okP(o.p))||out.slice().sort((a,b)=>b.p.items.length-a.p.items.length)[0];E.raw=best.t;applyP(best.p);drawSheet()
+ }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Add the lines yourself: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
 /* ---------- sharing (encrypted) ---------- */
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -2394,6 +2427,8 @@ async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof 
 window.__exPull=pull;window.__exState=()=>S;
 async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
 root.addEventListener('click',async e=>{const t=e.target.closest('button,label');if(!t)return;
+ if(t.dataset.jn){const c=joinCode,nm=(document.getElementById('spJname')||{}).value||'';joinCode='';await start(c,nm.trim());return}
+ if(t.dataset.jx){joinCode='';render();return}
  if(t.dataset.fam){S.fam=t.dataset.fam;save();render();return}
  if(t.dataset.add){openSheet();return}
  if(t.dataset.e){openSheet(S.items[t.dataset.e]);return}
@@ -2403,11 +2438,12 @@ root.addEventListener('click',async e=>{const t=e.target.closest('button,label')
  if(t.id==='spJb'){const c=norm(document.getElementById('spJoin').value),m=document.getElementById('spJm');if(c.length!==16){m.textContent='The code has 16 letters and numbers.';return}m.textContent='Joining…';await start(c,document.getElementById('spName').value.trim()||S.name);return}
  if(t.id==='spStop'){S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
 });
-root.addEventListener('change',e=>{if(e.target.id==='spFile'&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
+root.addEventListener('change',e=>{if((e.target.id==='spFile'||e.target.id==='spFile2')&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
 window.__spTotal=()=>live().reduce((s,x)=>s+x.a,0);
 render();setTimeout(refresh,400);
 if(S.code){K().then(async k=>{if(S.hid!==k.h){S.hid=k.h;save()}window.__exBlob=null;await push(true);pull()})}
 setInterval(pull,6000);
+{const m=(window.__joinHash||location.hash).match(/^#join=([A-Za-z0-9\-]{16,24})/);if(m){joinCode=norm(m[1]);try{history.replaceState(null,'',location.pathname+'#spend')}catch(e){}render();setTimeout(()=>{try{go('spend')}catch(e){}},700)}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#spend')render()});
 })();
 </script>
