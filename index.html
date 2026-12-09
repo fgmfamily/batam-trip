@@ -1126,7 +1126,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v69 · 9 Dec 2026';
+ const V='v70 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2372,11 +2372,14 @@ function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\
  const NR=new RegExp('(-\\s*)?(?:Rp\\.?\\s*|IDR\\s*|S\\$\\s*|\\$\\s*)?('+NUM+')(?!\\d)','g');
  const amts=l=>[...l.matchAll(NR)].map(m=>({v:toNum(m[2])*(m[1]?-1:1),i:m.index})).filter(o=>o.v&&Math.abs(o.v)<1e9);
  const key=/(grand\s*total|total\s*(?:amount|bayar|pembayaran|payment|due)?|jumlah|amount\s*due|tagihan)/i;let cand=[];
- lines.forEach((l,i)=>{if(key.test(l)&&!/sub\s*-?total/i.test(l)){let m=amts(l);if(!m.length&&lines[i+1])m=amts(lines[i+1]);m.forEach(o=>o.v>0&&cand.push(o.v))}});
- let amt=cand.length?Math.max(...cand):0;if(!amt){const al=amts(t).map(o=>o.v);amt=al.length?Math.max(...al):0}
- const SKIP=/sub\s*-?total|^\W*total|grand|jumlah|tunai|cash|change|kembali|bayar|payment|paid|card|debit|credit|visa|master|qris|tel\b|phone|telp|date|tanggal|\btime\b|\bjam\b|invoice|receipt|struk|order\s*(id|no)|table|meja|kasir|cashier|npwp|terima kasih|thank|transaction|view purchases|^purchases$|^\d+\s*items?$|\d{1,2}[\/:]\d{2}/i;
+ lines.forEach((l,i)=>{if(key.test(l)&&!/sub\s*-?total|\bitems?\b|\bqty\b/i.test(l)){let m=amts(l);if(!m.length&&lines[i+1]&&!/[A-Za-z]{3}/.test(lines[i+1]))m=amts(lines[i+1]);m.forEach(o=>o.v>0&&cand.push(o.v))}});
+ let amt=cand.length?Math.max(...cand):0;
+ let subv=0,chg=0;lines.forEach(l=>{const m=amts(l);if(!m.length)return;const v=m[m.length-1].v;if(/sub\s*-?\s*total/i.test(l))subv=v;else if(/serv\w*|\bch\w*ge\b|\btax\b|\bppn\b|\bpb\s?[1il]\b|\bgst\b|\bsvc\b/i.test(l)&&!/total/i.test(l)&&v>0)chg+=v});
+ if(subv&&(!amt||amt<=subv)&&chg&&chg<subv*.4)amt=subv+chg;
+ if(!amt){const al=amts(t).map(o=>o.v);amt=al.length?Math.max(...al):0}
+ const SKIP=/^\W*p[c0][o0-9]{3,5}\W*$|sub\s*-?total|^\W*total|grand|jumlah|tunai|cash|^\W*change|kembali|bayar|payment|paid|\bcard\b|debit|credit|visa|master|qris|tel\b|phone|telp|date|tanggal|\btime\b|\bjam\b|invoice|receipt|struk|order\s*(id|no)|table|meja|kasir|cashier|npwp|terima kasih|thank|transaction|view purchases|^purchases$|^\d+\s*items?$|\d{1,2}[\/:]\d{2}/i;
  const items=[];let pend=null;
- const add=(n,a)=>{n=String(n).replace(/^\s*\d+\s*[xX]\s+/,'').replace(/[\s.:\-_|]+$/,'').replace(/\s+(?:Rp\.?|IDR|S\$|\$)$/i,'').trim();if(n.length>=2&&a)items.push({n:n.slice(0,50),a:a})};
+ const add=(n,a)=>{n=String(n).trim().replace(/^\W*\d{0,2}\W+(?=\d{1,2}\s+[A-Za-z]{2})/,'').replace(/^[^A-Za-z0-9]*(?:[A-Za-z]{0,2}[^A-Za-z0-9]+)?(?=\d{1,2}\s+[A-Za-z]{2})/,'').replace(/^\s*\d+\s*[xX]?\s+(?=[A-Za-z])/,'').replace(/^[\W_]+/,'').replace(/^(?:p[pb][1il]{0,2}|ppn)$/i,'PB1 tax').replace(/^serv\w*\s*ch\w*$/i,'Service charge').replace(/[\s.:\-_|]+$/,'').replace(/\s+(?:Rp\.?|IDR|S\$|\$)$/i,'').replace(/^[\W_]+/,'').trim().replace(/^(?:p[pb][1il]{0,2}|ppn)$/i,'PB1 tax').replace(/^serv\w*\s*ch\w*$/i,'Service charge');if(n.length>=2&&a)items.push({n:n.slice(0,50),a:a})};
  lines.forEach(l=>{
   if(SKIP.test(l)){pend=null;return}
   const a=amts(l),qty=l.match(/^qty\s*:?\s*(\d+)/i);
@@ -2386,29 +2389,46 @@ function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\
   if(a.length&&rest.length<2){if(pend){add(pend,a[a.length-1].v);pend=null}return}
   if(a.length&&/[A-Za-z]{2}/.test(rest)){add(l.slice(0,a[0].i),a[a.length-1].v);pend=null;return}
   if(!a.length&&/[A-Za-z]{2}/.test(l)&&l.length>=3)pend=l});
- const mer=lines.slice(0,2).find(l=>/[A-Za-z]{3,}/.test(l)&&!/^\W*\d/.test(l)&&!SKIP.test(l))||'';
- return{amt,allv:amts(t).map(o=>o.v),items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
-window.__exParse=parse;window.__spOpen=x=>openSheet(x);
+ const mer=lines.slice(0,10).find(l=>/\b[A-Za-z]{3,}\b/.test(l)&&(l.match(/[A-Za-z]/g)||[]).length>=6&&!/^\W*\d/.test(l)&&/\b[A-Za-z]{4,}\b/.test(l)&&!SKIP.test(l)&&!/sip of|toast to|tradition|welcome|selamat|thank|server|cashier|\bpos\b|\bpax\b|\bdec\b|\btbl\b/i.test(l))||'';
+ return{amt,subv,allv:amts(t).map(o=>o.v),items:items.slice(0,60),cur:sg?'SGD':'IDR',merchant:mer.replace(/[^\w &'.\-]/g,'').trim().slice(0,40)}}
+window.__exParse=parse;window.__exMerge=ts=>mergeP(ts.map(t=>({t,p:parse(t)})));window.__exPrep=(f)=>shrink(f,3200,.9,1300).then(b=>prep(b.canvas).toDataURL('image/png'));window.__spOpen=x=>openSheet(x);
 const loadT=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 function shrink(file,max,q,minW){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{let k=Math.min(1,max/Math.max(im.width,im.height));if(minW&&Math.min(im.width,im.height)*k<minW)k=Math.min(minW/Math.min(im.width,im.height),max/Math.max(im.width,im.height),3);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:c.toDataURL('image/jpeg',q),canvas:c})};im.onerror=()=>no(new Error('img'));im.src=u})}
-function prep(cv){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);const im=x.getImageData(0,0,c.width,c.height),d=im.data,h=new Uint32Array(256);let sum=0;
- for(let i=0;i<d.length;i+=4){const g=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;d[i]=g;h[g]++;sum+=g}
- const n=c.width*c.height,inv=sum/n<110;let lo=0,hi=255,q=0;for(let i=0;i<256;i++){q+=h[i];if(q>n*.02){lo=i;break}}q=0;for(let i=255;i>=0;i--){q+=h[i];if(q>n*.02){hi=i;break}}
- const k=hi>lo+20?255/(hi-lo):1;for(let i=0;i<d.length;i+=4){let g=(d[i]-lo)*k;g=g<0?0:g>255?255:g;if(inv)g=255-g;d[i]=d[i+1]=d[i+2]=g}x.putImageData(im,0,0);return c}
+function prep(cv){const w=cv.width,h=cv.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(cv,0,0);const im=x.getImageData(0,0,w,h),d=im.data,N=w*h,g=new Uint8Array(N);let sum=0;
+ for(let i=0,j=0;j<N;i+=4,j++){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;g[j]=v;sum+=v}
+ /* background estimate: shrink to ~200px, box-blur, then divide so shadows and coloured tables vanish */
+ const f=Math.max(1,Math.round(Math.max(w,h)/200)),sw=Math.ceil(w/f),sh=Math.ceil(h/f);let A=new Float32Array(sw*sh),Cn=new Float32Array(sw*sh);
+ for(let y=0;y<h;y++){const r=((y/f)|0)*sw;for(let xx=0;xx<w;xx++){const k=r+((xx/f)|0);A[k]+=g[y*w+xx];Cn[k]++}}
+ for(let i=0;i<A.length;i++)A[i]=Cn[i]?A[i]/Cn[i]:255;
+ const R=Math.max(3,Math.round(sw/28));
+ const blur=(S,horiz)=>{const O=new Float32Array(S.length),L=horiz?sw:sh,M=horiz?sh:sw;for(let m=0;m<M;m++){for(let l=0;l<L;l++){let t=0,n=0;for(let k=-R;k<=R;k++){const q=l+k;if(q>=0&&q<L){t+=S[horiz?m*sw+q:q*sw+m];n++}}O[horiz?m*sw+l:l*sw+m]=t/n}}return O};
+ /* use a max-filter first so dark text strokes do not pull the background down */
+ const mx=(S,horiz)=>{const O=new Float32Array(S.length),L=horiz?sw:sh,M=horiz?sh:sw,r=2;for(let m=0;m<M;m++)for(let l=0;l<L;l++){let t=0;for(let k=-r;k<=r;k++){const q=l+k;if(q>=0&&q<L){const v=S[horiz?m*sw+q:q*sw+m];if(v>t)t=v}}O[horiz?m*sw+l:l*sw+m]=t}return O};
+ A=blur(blur(blur(blur(mx(mx(A,1),0),1),0),1),0);
+ const dark=sum/N<110;
+ for(let y=0;y<h;y++){const fy=Math.min(sh-1,y/f);for(let xx=0;xx<w;xx++){const bg=A[(fy|0)*sw+Math.min(sw-1,(xx/f)|0)]||1;let v=g[y*w+xx]/bg*255;v=v>255?255:v;v=(v-60)*(255/150);v=v<0?0:v>255?255:v;if(dark)v=255-v;const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=v}}
+ x.putImageData(im,0,0);return c}
+function mergeP(out){const ps=out.map(o=>o.p);let base=ps.slice().sort((a,b)=>b.items.length-a.items.length||(b.merchant?1:0)-(a.merchant?1:0))[0];if(!base)return null;base=Object.assign({},base,{items:base.items.slice()});
+ const un=[...new Set([].concat(...ps.map(p=>p.allv)))],subv=Math.max(0,...ps.map(p=>p.subv||0));
+ base.merchant=(ps.find(p=>p.merchant&&/[A-Za-z]{4,}.*\s.*[A-Za-z]{3,}/.test(p.merchant))||base).merchant||base.merchant;
+ if(subv){const tol=base.cur==='SGD'?.1:100;const ch=un.filter(v=>v<subv*.4&&!base.items.some(i=>i.a===v&&!/service|tax|pb1/i.test(i.n))&&v!==subv).slice(0,6),big=un.filter(v=>v>subv).sort((a,b)=>b-a);
+  const subs=[];for(let i=0;i<ch.length;i++){subs.push([ch[i]]);for(let j=i+1;j<ch.length;j++){subs.push([ch[i],ch[j]]);for(let k=j+1;k<ch.length;k++)subs.push([ch[i],ch[j],ch[k]])}}
+  for(const T of big){const m=subs.find(a=>Math.abs(a.reduce((q,v)=>q+v,0)+subv-T)<=tol);if(m){const other=[].concat(...ps.map(p=>p.items));base.items=base.items.filter(i=>!/service|tax|pb1/i.test(i.n));m.forEach(v=>{const o=other.find(i=>i.a===v&&/service|tax|pb1/i.test(i.n));base.items.push(o||{n:'Service / tax',a:v})});const df=Math.round((T-subv-m.reduce((q,v)=>q+v,0))*100)/100;if(df)base.items.push({n:'Rounding',a:df});base.amt=T;break}}}
+ return base}
 const sumI=p=>p.items.reduce((q,i)=>q+i.a,0);
 const okP=p=>p.items.length>0&&p.amt&&Math.abs(sumI(p)-p.amt)<=Math.max(.5,p.amt*.005);
-function applyP(p){const sm=Math.round(sumI(p)*100)/100;E.li=p.items;E.rt=p.amt||0;if(p.cur)E.cur=p.cur;
+function applyP(p){if(p.items.length&&p.amt){const g=p.amt-sumI(p);if(g>0&&g<=p.amt*.35&&!p.allv.some(v=>Math.abs(v-sumI(p))<.02&&v!==p.amt)){p.items=p.items.concat([{n:'Service / tax (not read, filled in)',a:Math.round(g*100)/100}]);p.filled=1}}const sm=Math.round(sumI(p)*100)/100;E.li=p.items;E.rt=p.amt||0;if(p.cur)E.cur=p.cur;
  const hit=p.allv&&p.allv.some(v=>Math.abs(v-sm)<.02);
- if(okP(p)||hit){E.amt=String(okP(p)?p.amt:sm);E.scan=p.items.length+' lines found and they add up to the total.'}
+ if(okP(p)||hit){E.amt=String(okP(p)?p.amt:sm);E.scan=p.filled?p.items.length+' lines. The last one was filled in so it matches the total: check it.':p.items.length+' lines found and they add up to the total.'}
  else if(p.items.length){E.amt=String(sm);E.scan='Check every line against the photo. Lines add up to '+sm.toLocaleString('en-US')+(p.amt?' but the total read is '+p.amt.toLocaleString('en-US'):'')+'.'}
  else{E.amt=p.amt?String(p.amt):'';E.scan='No lines could be read. Fix the text below and tap Read lines again, or add the lines yourself.'}
  if(p.merchant&&!E.n)E.n=p.merchant}
 async function scan(file){
  try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
   const big=await shrink(file,3200,.9,1300);const cv=prep(big.canvas);
-  await loadT();const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone… '+Math.round(m.progress*100)+'%'}}});
-  const out=[];try{for(const psm of ['6','4']){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const r=await w.recognize(cv);const p=parse(r.data.text);out.push({t:r.data.text,p});if(okP(p))break}}finally{try{await w.terminate()}catch(e){}}
-  if(!E)return;let best=out.find(o=>okP(o.p))||out.slice().sort((a,b)=>b.p.items.length-a.p.items.length)[0];E.raw=best.t;applyP(best.p);drawSheet()
+  await loadT();const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt on this phone (about 30 seconds)… '+Math.round(m.progress*100)+'%'}}});
+  const out=[];try{for(const [psm,im] of [['4',cv],['6',cv],['6',big.canvas]]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});const r=await w.recognize(im);const p=parse(r.data.text);out.push({t:r.data.text,p});if(out.length===3)break}}finally{try{await w.terminate()}catch(e){}}
+  if(!E)return;const m=mergeP(out);E.raw=out.slice().sort((a,b)=>b.p.items.length-a.p.items.length)[0].t;applyP(m);drawSheet()
  }catch(err){if(E){E.scan='Could not read this receipt here (it needs the internet the first time). Add the lines yourself: the photo is still saved on this phone.';drawSheet()}else openSheet({scan:'Could not read the receipt. Type the amount instead.'})}}
 /* ---------- sharing (encrypted) ---------- */
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
