@@ -1156,7 +1156,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v77 · 9 Dec 2026';
+ const V='v78 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2188,7 +2188,7 @@ body,body[data-t]{--pw:1120px!important}
 .spit,.lnk,.spcats button,.spcc button,.spcur button,.spx{box-shadow:none!important;transform:none!important}.spit{border-radius:0!important;background:transparent!important}.lnk{background:none!important}
 .sptools{text-align:center}.lnk{background:none;border:0;color:var(--teal);text-decoration:underline;cursor:pointer;font:inherit;padding:6px}
 .spshare h3{margin:0 0 6px}.spshare .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.spshare input,#spSheet input{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:11px 12px;font:inherit;margin:6px 0;background:#fff}
+.spshare input,#spSheet .spmode{margin-top:6px}#spSheet .spprev{font:500 14px system-ui;color:#355;background:#f3ecdb;border-radius:12px;padding:8px 12px;margin:6px 0}#spSheet input{width:100%;box-sizing:border-box;border:1px solid #d9d2c0;border-radius:12px;padding:11px 12px;font:inherit;margin:6px 0;background:#fff}
 .spfam{margin:12px 0 0;text-align:center}.spfam small{display:block;color:var(--mut);margin-bottom:8px}.spfam .spcats{margin-top:0}
 .spcode{display:flex;justify-content:space-between;align-items:center;background:#faf6ec;border-radius:12px;padding:12px 14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .spj{margin-top:12px}.spj summary{cursor:pointer;color:var(--teal)}.spj .ga{display:flex;gap:8px;align-items:center}
@@ -2368,6 +2368,9 @@ function openSheet(x){E=Object.assign({c:'food',cur:'IDR',d:today(),n:'',amt:'',
  if(x&&x.id){E.amt=x.cur==='SGD'?String(x.oa):String(Math.round(x.a));E.img=IMG(x.id)}
  drawSheet();sh.hidden=false;document.body.classList.add('spopen')}
 function closeSheet(){sh.hidden=true;E=null;document.body.classList.remove('spopen')}
+const fsel=()=>(E.fs&&E.fs.length?E.fs:(E.fs=[E.f||S.fam||''].filter(Boolean)));
+function shares(a,fs,sm){const W=fs.map(f=>sm==='hd'?(HEAD[f]||1):1),T=W.reduce((x,y)=>x+y,0);let left=a;return fs.map((f,i)=>{const v=i===fs.length-1?left:Math.round(a*W[i]/T);left-=v;return{f,v}})}
+function splitPrev(){const v=parseFloat(String(E.amt).replace(/,/g,''))||0,a=E.cur==='SGD'?Math.round(v*rate()):Math.round(v);if(!(a>0))return 'Enter the amount to see each family\'s share.';return shares(a,fsel(),E.sm).map(x=>esc(((FL().find(f=>f.id===x.f)||{}).name||x.f))+': <b>'+idr(x.v)+'</b>').join('<br>')}
 function drawSheet(){const ed=!!E.id;
  sh.innerHTML=`<div class="spbox" role="dialog"><div class="hrow"><h3>${ed?'Edit spending':E.scan!==''&&E.img?'Receipt':'Add spending'}</h3><button class="spx" data-x="1" aria-label="Close">×</button></div>
  ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
@@ -2375,14 +2378,15 @@ function drawSheet(){const ed=!!E.id;
  ${E.raw?`<details class="spraw"><summary>What the phone read (fix it, then read again)</summary><textarea id="spRaw" rows="8">${esc(E.raw)}</textarea><button class="btn ghost sm" data-reread="1">Read lines again</button></details>`:''}
  <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
  <div class="spcc">${SPC.map(c=>`<button data-c="${c[0]}" class="${E.c===c[0]?'on':''}"><u style="background:${c[2]}"></u>${c[1]}</button>`).join('')}</div>
- ${FL().length?`<div class="spwho"><small>Whose spending is this?${E.msg?' <b class="bad2">'+esc(E.msg)+'</b>':''}</small><div class="spcc">${FL().map(f=>`<button data-ff="${f.id}" class="${E.f===f.id?'on':''}">${esc(f.name)}</button>`).join('')}</div></div>`:''}
+ ${FL().length?`<div class="spwho"><small>${ed?'Whose spending is this?':'Whose spending is this? Pick one, or tap two or three families to split it.'}${E.msg?' <b class="bad2">'+esc(E.msg)+'</b>':''}</small><div class="spcc">${FL().map(f=>`<button data-ff="${f.id}" class="${(ed?E.f===f.id:fsel().includes(f.id))?'on':''}">${esc(f.name)}</button>`).join('')}</div>${!ed&&fsel().length>1?`<div class="spcc spmode"><button data-sm="eq" class="${E.sm!=='hd'?'on':''}">Split equally</button><button data-sm="hd" class="${E.sm==='hd'?'on':''}">By number of people</button></div><div class="spprev">${splitPrev()}</div>`:''}</div>`:''}
  <input id="spN" placeholder="What was it? (e.g. lunch at mall)" value="${esc(E.n)}"><input id="spD" type="date" value="${esc(E.d)}">
  <button class="btn spsave" data-save="1">${ed?'Save changes':'Add to my spending'}</button>${ed?'<button class="lnk spdel" data-del="1">Delete this item</button>':''}
  <p class="note2">Counted in your trip total. Saved only on this phone.</p></div>`}
 sh.addEventListener('input',e=>{const t=e.target;if(t.dataset.ln!==undefined)E.li[t.dataset.ln].n=t.value;if(t.dataset.la!==undefined)E.li[t.dataset.la].a=parseFloat(String(t.value).replace(/,/g,''))||0});
 sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===sh){closeSheet();return}if(!t)return;
  if(t.dataset.x){closeSheet();return}
- if(t.dataset.ff){rd();E.f=t.dataset.ff;E.msg='';drawSheet();return}
+ if(t.dataset.sm){rd();E.sm=t.dataset.sm;drawSheet();return}
+ if(t.dataset.ff){rd();const id=t.dataset.ff;if(E.id){E.f=id;E.fs=[id]}else{const a=fsel().slice(),k=a.indexOf(id);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(id);E.fs=FL().map(f=>f.id).filter(x=>a.includes(x));E.f=E.fs[0]}E.msg='';drawSheet();return}
  if(t.dataset.ladd){rd();E.li.push({n:'',a:0});drawSheet();return}
  if(t.dataset.reread){rd();applyP(parse(E.raw));drawSheet();return}
  if(t.dataset.lx!==undefined){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.li.splice(+t.dataset.lx,1);drawSheet();return}
@@ -2390,10 +2394,10 @@ sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target==
  if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
  if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
  if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
- if(t.dataset.save){rd();if(FL().length&&!E.f){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
+ if(t.dataset.save){rd();if(FL().length&&!E.f&&!fsel().length){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
-  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:E.f||S.fam||'',s:E.img?'r':'m'};S.fam=E.f||S.fam;const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
-  S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img);save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
+  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};S.fam=E.f||S.fam;const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
+  if(!E.id&&fsel().length>1){const fs=fsel(),sh2=shares(a,fs,E.sm),nm=it.n||'Receipt';sh2.forEach((x,k)=>{const q=Object.assign({},it);q.id=k?id+'-'+x.f:id;q.f=x.f;q.a=x.v;q.oa=cur==='SGD'?Math.round(v*x.v/a*100)/100:x.v;q.n=nm+' (share '+(k+1)+' of '+fs.length+')';q.sp=id;if(k)delete q.li;S.items[q.id]=q});if(E.img)ls.set('expimg.'+id,E.img);S.fam=fs[0]}else{S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img)}save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
 /* ---------- receipts ---------- */
 function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const sg=!/\bRp\b|\bIDR\b/i.test(t)&&/S\$|\bSGD\b|\$/i.test(t);
@@ -2415,6 +2419,7 @@ function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\
   const a=amts(l),qty=l.match(/^qty\s*:?\s*(\d+)/i);
   if(qty){if(pend&&a.length){add((+qty[1]>1?qty[1]+' × ':'')+pend,a.length>1?a[a.length-1].v:Math.round(+qty[1]*a[0].v*100)/100);pend=null}return}
   if(/^\d+\s*for\b/i.test(l)){pend='Discount ('+l+')';return}
+  const qm=l.match(/^\W*(\d{1,3})\s*[xX×]\s*[@a-zA-Z]?\s*[\d.,]/);if(qm&&a.length&&pend){add((+qm[1]>1?qm[1]+' × ':'')+pend,a.length>1?a[a.length-1].v:Math.round(+qm[1]*a[0].v*100)/100);pend=null;return}
   const rest=l.replace(NR,' ').replace(/[\s:.\-_|$]+/g,' ').trim();
   if(a.length&&rest.length<2){if(pend){add(pend,a[a.length-1].v);pend=null}return}
   if(a.length&&/[A-Za-z]{2}/.test(rest)){add(l.slice(0,a[0].i),a[a.length-1].v);pend=null;return}
