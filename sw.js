@@ -1,6 +1,6 @@
 /* Batam trip app: lets the app open with no internet.
    Bump the version number below every time index.html changes. */
-const CACHE = 'batam-trip-v78';
+const CACHE = 'batam-trip-v80';
 const SHELL = ['./', 'index.html', 'config.js', 'shim.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
@@ -15,6 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // Supabase, weather and other sites go straight to the network
+  if (url.search.indexOf('_=') > -1) return; // version checks always go straight to the network
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html') || url.pathname.endsWith('config.js') || url.pathname.endsWith('shim.js');
   if (isPage) {
     // newest copy first, saved copy when offline

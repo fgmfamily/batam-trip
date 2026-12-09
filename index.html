@@ -935,7 +935,11 @@ renderOrder();renderCosts();renderPay();go(location.hash.slice(1));
 </script>
 <script>
 /* ---- self-hosted extras: install, offline, organiser sign-in, live weather ---- */
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(_){}}).catch(()=>{}));
+(function(){const cur=()=>{const m=document.body.innerText.match(/App version (v\d+)/);return m?m[1]:null};let shown=0;
+function show(nv){if(shown)return;shown=1;const d=document.createElement('div');d.id='newver';d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;background:#0a3a4a;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:600 16px system-ui;display:flex;gap:12px;align-items:center';d.innerHTML='<span style="flex:1">A new version ('+nv+') is ready. Tap Refresh to update.</span><button style="border:0;border-radius:99px;background:#c9a45c;color:#10303a;padding:10px 18px;font:700 15px system-ui">Refresh</button>';d.querySelector('button').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}location.reload()};document.body.appendChild(d)}
+async function chk(){try{if(!navigator.onLine)return;const c=cur();if(!c)return;const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const V='(v\d+)/);if(m&&m[1]!==c&&+m[1].slice(1)>+c.slice(1))show(m[1])}catch(_){}}
+addEventListener('load',()=>setTimeout(chk,6000));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,1500)});setInterval(chk,180000)})();
 (function(){
  const host=document.getElementById('p-info');if(!host)return;
  const c=document.createElement('div');c.className='card';c.id='sh';
@@ -1156,7 +1160,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v78 · 9 Dec 2026';
+ const V='v80 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2183,6 +2187,7 @@ body,body[data-t]{--pw:1120px!important}
 .spempty{text-align:center;display:grid;gap:4px}.spempty span{color:var(--mut);font-size:.9rem}
 .spday{background:#fff;border-radius:16px;box-shadow:var(--lsh);overflow:hidden}
 .spdh{display:flex;justify-content:space-between;padding:10px 14px;background:#faf6ec;font-size:.9rem}.spdh span{color:var(--mut)}
+.spwrap{display:flex;align-items:center;border-top:1px solid #eee}.spwrap .spit{border-top:0;flex:1;width:auto}.spwrap.paid .spit{opacity:.55}.sppd{margin-right:12px;border:1.5px solid var(--deep,#0a3a4a);background:#fff;color:var(--deep,#0a3a4a);border-radius:99px;padding:8px 12px;font:650 13px system-ui;white-space:nowrap}.sppd.on{background:#2f7d57;border-color:#2f7d57;color:#fff}.spunp{background:#fbf1dc;border-radius:12px;padding:10px 12px;margin:10px 14px;font:500 14px system-ui;color:#5b4a1a}
 .spit{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eee;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
 .spit span{flex:1;min-width:0}.spit b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spit small{color:var(--mut)}.spit em{font-style:normal;font-weight:600}
 .spit,.lnk,.spcats button,.spcc button,.spcur button,.spx{box-shadow:none!important;transform:none!important}.spit{border-radius:0!important;background:transparent!important}.lnk{background:none!important}
@@ -2329,17 +2334,19 @@ const cam='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 /* ---------- render ---------- */
 function render(){
  const all=live().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.u||0)-(a.u||0));
- const tot=all.reduce((s,x)=>s+x.a,0),td=all.filter(x=>x.d===today()).reduce((s,x)=>s+x.a,0);
+ const split=!!(S.fam&&all.some(x=>x.sp||(x.f||S.fam)!==S.fam)),mine=split?all.filter(x=>(x.f||S.fam)===S.fam):all,allTot=all.reduce((s,x)=>s+x.a,0),sfName=split?fname(S.fam):'';
+ const tot=mine.reduce((s,x)=>s+x.a,0),td=mine.filter(x=>x.d===today()).reduce((s,x)=>s+x.a,0);
  const shown=!flt?all:flt.startsWith('f:')?all.filter(x=>(x.f||S.fam)===flt.slice(2)):all.filter(x=>x.c===flt.slice(2));
  const byF={};all.forEach(x=>{const k=x.f||S.fam||'';byF[k]=(byF[k]||0)+x.a});
- const by={};SPC.forEach(c=>by[c[0]]=0);all.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+ const by={};SPC.forEach(c=>by[c[0]]=0);mine.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
  let h=`<div class="spw">${joinBanner()}<div class="sppriv">${lock}<div><b>${S.code?'Private to your household':'Private to this phone'}</b><span>Everything you add here is counted in your family's trip costs. ${S.code?'Only phones with your sharing link can see it.':'It is saved only on this phone.'}</span></div></div>
- <div class="card sptot"><small>Total spent so far</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${all.length} item${all.length===1?'':'s'}${td?' · today '+idr(td):''}</div>
+ <div class="card sptot"><small>${split?'Spent so far by '+esc(sfName)+' (your share only)':'Total spent so far'}</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${mine.length} item${mine.length===1?'':'s'}${td?' · today '+idr(td):''}</div>${split&&allTot!==tot?'<div class="spsub">Whole bills, all families added together: '+idr(allTot)+'</div>':''}
  ${tot?`<div class="spbar">${SPC.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spbk"><button data-f="" class="spr ${flt?'':'on'}"><span>All</span><em>${idr(tot)}</em></button>${SPC.filter(c=>by[c[0]]>0).map(c=>`<button data-f="c:${c[0]}" class="spr ${flt==='c:'+c[0]?'on':''}"><u style="background:${c[2]}"></u><span>${c[1]}</span><em>${idr(by[c[0]])}</em><small>${Math.round(by[c[0]]/tot*100)}%</small></button>`).join('')}${Object.keys(byF).filter(k=>k).length>1?'<div class="spbh">By family</div>'+Object.keys(byF).filter(k=>k).map(k=>`<button data-f="f:${k}" class="spr ${flt==='f:'+k?'on':''}"><span>${esc(fname(k)||'Not set')}</span><em>${idr(byF[k])}</em><small>${Math.round(byF[k]/tot*100)}%</small></button>`).join(''):''}</div>`:''}</div>
  <div class="spact"><button class="btn spadd" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Take photo<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label><label class="btn ghost spscan">Choose picture<input type="file" accept="image/*" id="spFile2" hidden></label></div>`;
  if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
  else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
-  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${famsN()>1?' · '+esc(fname(x.f||S.fam)):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>`}).join('')}</div>`).join('');
+  {const up=all.filter(x=>x.sp&&!x.pd);if(up.length)h+=`<div class="spunp"><b>Shares not paid yet: ${idr(up.reduce((q,x)=>q+x.a,0))}</b>${up.map(x=>'<br>'+esc(fname(x.f||S.fam))+' · '+esc((x.n||'').replace(/ \(share.*$/,''))+' · '+idr(x.a)).join('')}</div>`}
+  h+=Object.keys(days).sort().reverse().map(d=>`<div class="spday"><div class="spdh"><b>${dl(d)}</b><span>${idr(days[d].reduce((s,x)=>s+x.a,0))}</span></div>${days[d].map(x=>{const c=CM[x.c]||CM.oth;return `<div class="spwrap${x.pd?' paid':''}"><button class="spit" data-e="${x.id}"><u style="background:${c[2]}"></u><span><b>${esc(x.n||c[1])}</b><small>${x.n?c[1]:'Spending'}${x.cur==='SGD'?' · S$'+(+x.oa).toFixed(2):''}${famsN()>1?' · '+esc(fname(x.f||S.fam)):''}${S.code&&x.by?' · '+esc(x.by):''}${x.li?' · '+x.li.length+' items':''}${IMG(x.id)?' · receipt':''}</small></span><em>${idr(x.a).replace('IDR ','')}</em></button>${x.sp?`<button class="sppd${x.pd?' on':''}" data-pd="${x.id}">${x.pd?'✓ Paid':'Mark paid'}</button>`:''}</div>`}).join('')}</div>`).join('');
   h+=`<div class="sptools"><button class="lnk" id="spCopy">Copy summary</button></div>`}
  h+=shareHtml()+'</div>';
  root.innerHTML=h;refresh();
@@ -2488,6 +2495,7 @@ async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof 
 window.__exPull=pull;window.__exState=()=>S;
 async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
 root.addEventListener('click',async e=>{const t=e.target.closest('button,label');if(!t)return;
+ if(t.dataset.pd){const x=S.items[t.dataset.pd];if(x){x.pd=x.pd?0:1;x.u=Date.now();save();push();render()}return}
  if(t.dataset.jn){const c=joinCode,nm=(document.getElementById('spJname')||{}).value||'';joinCode='';await start(c,nm.trim());return}
  if(t.dataset.jx){joinCode='';render();return}
  if(t.dataset.fam){S.fam=t.dataset.fam;save();render();return}
