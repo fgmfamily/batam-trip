@@ -674,6 +674,7 @@ $('#pkgList').innerHTML=PKGS.map(p=>`<div class="card pkg"><span class="tag c">p
 $('#bsub').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#bsub button').forEach(x=>x.classList.toggle('on',x===b));['order','pkg','all','menu'].forEach(s=>$('#s-'+s).classList.toggle('hidden',s!==b.dataset.s))};
 
 /* all orders (shared) */
+{const ab=$('#allBody'),_d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last=null;Object.defineProperty(ab,'innerHTML',{get(){return _d.get.call(ab)},set(h){if(h===last)return;last=h;const op=[...ab.querySelectorAll('details')].map(x=>x.open);_d.set.call(ab,h);ab.querySelectorAll('details').forEach((x,i)=>{if(op[i])x.open=true})},configurable:true})}
 function renderAll(){const recs=[];ALL.forEach(d=>Object.values((d&&d.orders)||{}).forEach(r=>recs.push(r)));
  $('#allMsg').textContent=DB?(recs.length?'Orders saved by the family. Combined per meal date.':'No shared orders yet. Save an order from the Order tab.'):'Shared orders are not available in this view. Orders still work on your own device.';
  const dates=[...new Set(recs.map(r=>r.date))];$('#allBody').innerHTML=dates.map(d=>{const rs=recs.filter(r=>r.date===d),comb={},ln={};let tot=0;rs.forEach(r=>{Object.entries(r.q).forEach(([k,v])=>comb[k]=(comb[k]||0)+v);Object.assign(ln,r.ln||{})});
@@ -1154,7 +1155,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v75 · 9 Dec 2026';
+ const V='v76 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
