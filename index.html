@@ -519,6 +519,7 @@ const FILES=[
  ['Ferry_Booking_OB5QYBOC.pdf','Majestic ferry booking OB5QYBOC · Abah, Mama, Nia · S$261 (PDF, passport and contact details hidden)','PDF'],
  ['HBRL-rocksalt-2024.pdf','HARRIS Rocksalt restaurant and bar menu · full menu with drinks, wine and spirits (PDF)','PDF'],
  ['Driver_Invoice_JW-321.pdf','Driver booking invoice · Trip JW-321 · IDR 1,800,000 (PDF, bank details hidden)','PDF'],
+ ['Menu_Citra_Kebun_Resto_Spesial_Promo.pdf','Citra Kebun Resto full photo menu, 22 pages, with promo (PDF)','PDF'],
  ['MENU_BARELANG_SEAFOOD_RESTAURANT_1.pdf','Barelang Seafood full photo menu, 26 pages (PDF)','PDF'],
  ['1795415357384_image.png','HARRIS Café breakfast price (screenshot)','Image'],
  ['1795424836649_image.png','HARRIS Café & in-room dining · food menu','Image'],
@@ -1126,7 +1127,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v71 · 9 Dec 2026';
+ const V='v72 · 9 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -1258,7 +1259,7 @@ const C=[
 ['Rice & noodles',[I('Nasi goreng seafood',28),I('Nasi goreng nanas',35),I('Nasi goreng bilis',25),I('Nasi goreng ikan asin',30),I('Nasi goreng kepiting',50),I('Nasi goreng Yang Chou',35),I('Nasi goreng XO',28),I('Nasi goreng kampung',30),I('Kwetiau seafood',33),I('Bihun seafood',33),I('Mie goreng seafood',33),I('Ayam penyet',33),I('Ayam geprek',33),I('Ayam bakar (nasi)',33),I('Soto ayam',28)]],
 ['Vegetarian',[I('Steamboat vege',180),I('Daging vege',55),I('Sop vege',45),I('Kari vege',65),I('Capcai vege',45),I('Bihun vege',30),I('Mie goreng vege',30),I('Nasi goreng vege',20)]],
 ['Snacks',[I('Tekwan (fish ball soup)',28),I('Pempek',28),I('Sate ayam',55),I('Kentang goreng',35),I('Nugget goreng',25),I('Sosis goreng',25),I('Enoki telur asin',35),I('Enoki goreng tepung',25),I('Kue talas',55),I('Udang kulit tahu',75),I('Bakwan jagung',30),I('Ubi goreng',20),I('Yu cakue mayones',50)]],
-['Drinks',[I('Teh tarik kebun',18),I('Jus jambu kebun',22),I('Milo iced tea',18),I('Kelapa muda',20),I('Kelapa pandan',30),I('Jus Kendondong',30),I('Orange juice',30),I('Jus semangka',22),I('Jus alpukat',22),I('Jus buah naga',22),I('Jus sirsak',22),I('Jus mangga',22),I('Es bandung',18),I('Es lemon jahe',20),I('Es lemon tea',20),I('Es jeruk manis',20),I('Es jeruk nipis',20),I('Es milo susu',18),I('Es kopi susu',15),I('Es kopi O',12),I('Teh obeng',8),I('Teh tawar',8),I('Kopi O (hot)',8),I('Kopi susu (hot)',12),I('Teh O (hot)',8),I('Milo susu (hot)',15),I('Wedang jahe (hot)',10),I('Lemon tea (hot)',18),I('Coca-Cola',15),I('Sprite',15),I('Fanta',15),I('Pocari Sweet',15),I('Soya kaleng',15),I('Soya botol',20),I('Teh bunga',15),I('Susu beruang',20),I('Red Bull',20),I('Pokka green tea',20),I('Pokka jasmine / lemon / lychee / honey',15),I('Florida',10),I('Aqua',7),I('Sanford',7),I('Teh sejuk',8)]]
+['Drinks',[I('Teh tarik kebun',18),I('Jus jambu kebun',22),I('Milo iced tea',18),I('Kelapa muda',20),I('Kelapa pandan',30),I('Jus Kendondong',30),I('Orange juice',30),I('Jus semangka',22),I('Jus alpukat',22),I('Jus buah naga',22),I('Jus sirsak',22),I('Jus mangga',22),I('Es bandung',18),I('Es lemon jahe',20),I('Es lemon tea',20),I('Es jeruk manis',20),I('Es jeruk nipis',20),I('Es jeruk sambal',20),I('Jeruk manis (hot)',18),I('Jeruk nipis (hot)',18),I('Jeruk sambal (hot)',18),I('Es milo susu',18),I('Es kopi susu',15),I('Es kopi O',12),I('Teh obeng',8),I('Teh tawar',8),I('Kopi O (hot)',8),I('Kopi O besar (hot)',10),I('Kopi susu (hot)',12),I('Kopi susu besar (hot)',15),I('Teh O (hot)',8),I('Milo susu (hot)',15),I('Wedang jahe (hot)',10),I('Lemon tea (hot)',18),I('Coca-Cola',15),I('Sprite',15),I('Fanta',15),I('Pocari Sweet',15),I('Soya kaleng',15),I('Soya botol',20),I('Teh bunga',15),I('Susu beruang',20),I('Red Bull',20),I('Pokka green tea',20),I('Pokka jasmine / lemon / lychee / honey',15),I('Florida',10),I('Aqua',7),I('Sanford',7),I('Teh sejuk',8)]]
 ];
 const def={cart:{},who:'',note:'',promo:true,open:{}};
 let S=Object.assign({},def,ls.get('citra',{}));
@@ -1269,7 +1270,7 @@ const money=n=>'IDR '+Math.round(n).toLocaleString('en-US')+' · S$'+(n/FX.rate)
 function render(){
  let tot=0,cnt=0;const lines=[];
  let h=`<div class="card"><h3>Citra Kebun Wisata · restaurant</h3><ul class="pts"><li>Eating here on the garden-harvest day</li><li>Sungai Lekop, Sagulung, Batu Aji</li><li>Grilled (bakaran) dishes take at least 20 minutes</li><li>Promo poster: DISC 15%, 9 Oct to 31 Dec 2026 (confirm at the counter)</li><li>Prices come from the menu photos; handwritten changes were used. Tax and service are not shown</li></ul>
- <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/6287796880718">WhatsApp the restaurant</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.instagram.com/citrakebun_wisata">Instagram</a></div>
+ <div class="row noprint"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/6287796880718">WhatsApp the restaurant</a><a class="btn ghost" target="_blank" rel="noopener" href="files/Menu_Citra_Kebun_Resto_Spesial_Promo.pdf">Open full menu (PDF)</a><a class="btn ghost" target="_blank" rel="noopener" href="https://www.instagram.com/citrakebun_wisata">Instagram</a></div>
  <div class="ga" style="margin-top:8px"><input id="cWho" placeholder="Order for (e.g. Abah's table)" value="${e2(S.who)}"><input id="cNote" placeholder="Cooking styles, spice level, allergies" value="${e2(S.note)}"></div></div><div class="card">`;
  C.forEach(c=>{h+=`<details data-c="${e2(c[0])}"${S.open[c[0]]?' open':''}><summary>${e2(c[0])}</summary>${c[2]?`<p class="small">${e2(c[2])}</p>`:''}`;
   c[1].forEach((it,ix)=>{const k=c[0]+'|'+ix,q=S.cart[k]||0,line=q*it.p;if(q){tot+=line;cnt++;lines.push((it.kg?q+' kg ':q+' × ')+it.n+' ('+Math.round(line/1000)+'k)')}
