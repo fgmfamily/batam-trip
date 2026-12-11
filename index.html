@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v85 · 10 Dec 2026';
+ const V='v86 · 11 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2469,9 +2469,12 @@ function applyP(p){if(!p.cloud)cleanP(p);if(!p.cloud&&p.items.length&&p.amt){con
  if(p.merchant&&!E.n)E.n=p.merchant}
 const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v||'').replace(/[^0-9.\-]/g,''));return isFinite(n)&&n>0?n:0};
 function fromCloud(r){const it=[];(r.items||[]).forEach(i=>{const a=num(i.amount),n=String(i.name||'').trim();if(a&&n)it.push({n,a})});
- const sv=num(r.service_charge),tx=num(r.tax),rd2=Number(r.rounding)||0;if(sv)it.push({n:'Service charge',a:sv});if(tx)it.push({n:'Tax',a:tx});if(rd2)it.push({n:'Rounding',a:Math.round(rd2*100)/100});
+ const sv=num(r.service_charge),rd2=Number(r.rounding)||0;if(sv)it.push({n:'Service charge',a:sv});
+ let tx=0;const tl=(r.taxes&&r.taxes.length)?r.taxes:(r.tax?[{name:'Tax',amount:r.tax}]:[]);tl.forEach(t=>{const a=Math.abs(num(t.amount));if(a){tx+=a;it.push({n:String(t.name||'Tax').trim()||'Tax',a})}});
+ let dc=0;(r.discounts||[]).forEach(t=>{const a=Math.abs(num(t.amount));if(a){dc+=a;it.push({n:'Discount: '+(String(t.name||'').replace(/^discount:?\s*/i,'').trim()||'discount'),a:-a})}});
+ if(rd2)it.push({n:'Rounding',a:Math.round(rd2*100)/100});
  const tot=num(r.total),cur=/SGD|S\$/i.test(r.currency||'')?'SGD':/IDR|RP/i.test(r.currency||'')?'IDR':'';
- return{items:it,amt:tot||it.reduce((q,i)=>q+i.a,0),subv:num(r.subtotal),allv:[tot,num(r.subtotal),sv,tx].filter(Boolean).concat(it.map(i=>i.a)),cur,merchant:String(r.merchant||'').trim(),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',cloud:1}}
+ return{items:it,amt:tot||it.reduce((q,i)=>q+i.a,0),subv:num(r.subtotal),allv:[tot,num(r.subtotal),sv,tx,dc].filter(Boolean).concat(it.map(i=>i.a)),cur,merchant:String(r.merchant||'').trim(),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',cloud:1}}
 async function cloudScan(file,small){if(!window.__tripFn)throw new Error('no cloud');const im=await shrink(file,1600,.82);const j=await window.__tripFn('scan-receipt',{image:im.url});if(!j||!j.receipt)throw new Error('empty');return fromCloud(j.receipt)}
 let scanning=0;
 async function scan(file){
