@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v84 · 10 Dec 2026';
+ const V='v85 · 10 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2451,7 +2451,7 @@ function prep(cv){const w=cv.width,h=cv.height,c=document.createElement('canvas'
  const dark=sum/N<110;
  for(let y=0;y<h;y++){const fy=Math.min(sh-1,y/f);for(let xx=0;xx<w;xx++){const bg=A[(fy|0)*sw+Math.min(sw-1,(xx/f)|0)]||1;let v=g[y*w+xx]/bg*255;v=v>255?255:v;v=(v-60)*(255/150);v=v<0?0:v>255?255:v;if(dark)v=255-v;const i=(y*w+xx)*4;d[i]=d[i+1]=d[i+2]=v}}
  x.putImageData(im,0,0);return c}
-function cleanP(p){const big=Math.max(p.amt||0,p.subv||0),tot=new Set([p.amt,p.subv].filter(Boolean));const bad=i=>/^\W*(?:t[o0]t|tota|subt|sub\s?t|grand|jumlah|amount|balance|change|cash|tunai)/i.test(i.n)||(p.items.length>2&&(tot.has(i.a)||(big&&i.a>=big*.995)));if(p.items.some(bad))p.items=p.items.filter(i=>!bad(i))}
+function cleanP(p){const big=Math.max(p.amt||0,p.subv||0),tot=new Set([p.amt].filter(Boolean));const bad=i=>/^\W*(?:t[o0]t|tota|subt|sub\s?t|grand|jumlah|amount|balance|change|cash|tunai)/i.test(i.n)||(p.items.length>2&&(tot.has(i.a)||(big&&i.a>=big*.995)));if(p.items.some(bad))p.items=p.items.filter(i=>!bad(i))}
 function mergeP(out){const ps=out.map(o=>o.p);let base=ps.slice().sort((a,b)=>b.items.length-a.items.length||(b.merchant?1:0)-(a.merchant?1:0))[0];if(!base)return null;base=Object.assign({},base,{items:base.items.slice()});
  const un=[...new Set([].concat(...ps.map(p=>p.allv)))],subv=Math.max(0,...ps.map(p=>p.subv||0));
  base.merchant=(ps.find(p=>p.merchant&&/[A-Za-z]{4,}.*\s.*[A-Za-z]{3,}/.test(p.merchant))||base).merchant||base.merchant;
@@ -2461,16 +2461,24 @@ function mergeP(out){const ps=out.map(o=>o.p);let base=ps.slice().sort((a,b)=>b.
  cleanP(base);return base}
 const sumI=p=>p.items.reduce((q,i)=>q+i.a,0);
 const okP=p=>p.items.length>0&&p.amt&&Math.abs(sumI(p)-p.amt)<=Math.max(.5,p.amt*.005);
-function applyP(p){cleanP(p);if(p.items.length&&p.amt){const g=p.amt-sumI(p);if(g>0&&g<=p.amt*.35&&!p.allv.some(v=>Math.abs(v-sumI(p))<.02&&v!==p.amt)){p.items=p.items.concat([{n:'Service / tax (not read, filled in)',a:Math.round(g*100)/100}]);p.filled=1}}const sm=Math.round(sumI(p)*100)/100;E.li=p.items;E.rt=p.amt||0;if(p.cur)E.cur=p.cur;
+function applyP(p){if(!p.cloud)cleanP(p);if(!p.cloud&&p.items.length&&p.amt){const g=p.amt-sumI(p);if(g>0&&g<=p.amt*.35&&!p.allv.some(v=>Math.abs(v-sumI(p))<.02&&v!==p.amt)){p.items=p.items.concat([{n:'Service / tax (not read, filled in)',a:Math.round(g*100)/100}]);p.filled=1}}const sm=Math.round(sumI(p)*100)/100;E.li=p.items;E.rt=p.amt||0;if(p.cur)E.cur=p.cur;
  const hit=p.allv&&p.allv.some(v=>Math.abs(v-sm)<.02);
  if(okP(p)||hit){E.amt=String(okP(p)?p.amt:sm);E.scan=p.filled?p.items.length+' lines. The last one was filled in so it matches the total: check it.':p.items.length+' lines found and they add up to the total.'}
  else if(p.items.length){E.amt=String(sm);E.scan='Check every line against the photo. Lines add up to '+sm.toLocaleString('en-US')+(p.amt?' but the total read is '+p.amt.toLocaleString('en-US'):'')+'.'}
  else{E.amt=p.amt?String(p.amt):'';E.scan='No lines could be read. Fix the text below and tap Read lines again, or add the lines yourself.'}
  if(p.merchant&&!E.n)E.n=p.merchant}
+const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v||'').replace(/[^0-9.\-]/g,''));return isFinite(n)&&n>0?n:0};
+function fromCloud(r){const it=[];(r.items||[]).forEach(i=>{const a=num(i.amount),n=String(i.name||'').trim();if(a&&n)it.push({n,a})});
+ const sv=num(r.service_charge),tx=num(r.tax),rd2=Number(r.rounding)||0;if(sv)it.push({n:'Service charge',a:sv});if(tx)it.push({n:'Tax',a:tx});if(rd2)it.push({n:'Rounding',a:Math.round(rd2*100)/100});
+ const tot=num(r.total),cur=/SGD|S\$/i.test(r.currency||'')?'SGD':/IDR|RP/i.test(r.currency||'')?'IDR':'';
+ return{items:it,amt:tot||it.reduce((q,i)=>q+i.a,0),subv:num(r.subtotal),allv:[tot,num(r.subtotal),sv,tx].filter(Boolean).concat(it.map(i=>i.a)),cur,merchant:String(r.merchant||'').trim(),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',cloud:1}}
+async function cloudScan(file,small){if(!window.__tripFn)throw new Error('no cloud');const im=await shrink(file,1600,.82);const j=await window.__tripFn('scan-receipt',{image:im.url});if(!j||!j.receipt)throw new Error('empty');return fromCloud(j.receipt)}
 let scanning=0;
 async function scan(file){
  if(scanning)return;scanning=1;const tm=setTimeout(()=>{scanning=0},240000);
- try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt on this phone…'});
+ try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt with AI (about 10 seconds)…'});
+  try{const p=await cloudScan(file,small);if(!E){scanning=0;clearTimeout(tm);return}if(p.items.length){applyP(p);if(p.date)E.d=p.date;E.scan=(E.scan||'').replace(/lines found and they add up to the total\./,'lines read by AI and they add up to the total.')+' Read by AI: still check each line against the paper.';drawSheet();scanning=0;clearTimeout(tm);return}}catch(e){console.log('CLOUDERR '+(e&&e.message));if(E){E.scan='AI reader not available, reading on this phone instead…';drawSheet()}}
+
   const big=await shrink(file,2400,.9,1300);const cv=prep(big.canvas);
   let pass=0;const show=m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt, step '+pass+'… '+Math.round(m.progress*100)+'%. Please keep this page open.'}};
   await Promise.race([loadT(),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),40000))]);
