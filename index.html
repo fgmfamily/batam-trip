@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v90 · 12 Dec 2026';
+ const V='v91 · 12 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2405,7 +2405,7 @@ sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target==
  if(t.dataset.lsum){E.n=document.getElementById('spN').value;E.amt=String(E.li.reduce((q,i)=>q+(+i.a||0),0));drawSheet();return}
  if(t.dataset.cur){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.cur=t.dataset.cur;drawSheet();return}
  if(t.dataset.c){E.amt=document.getElementById('spA').value;E.n=document.getElementById('spN').value;E.d=document.getElementById('spD').value;E.c=t.dataset.c;drawSheet();return}
- if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d,sp:(S.items[E.id]||{}).sp};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
+ if(t.dataset.del){if(E.id&&(S.items[E.id]||{}).sp&&!window.confirm('This is one share of a split bill. Deleting it removes it for everyone sharing. Delete it?'))return;if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d,sp:(S.items[E.id]||{}).sp};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
  if(t.dataset.save){rd();if(FL().length&&!E.f&&!fsel().length){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)||(E.cur!=='SGD'&&v<1)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
   const it={id,u:Date.now(),d:fixD(document.getElementById('spD').value)||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};if(!S.fam)S.fam=E.f||fsel()[0]||'';const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
@@ -2518,7 +2518,7 @@ async function push(force){if(!S.code)return;const j=JSON.stringify(shItems());i
  try{const c=await enc(),{h}=await K();window.__exBlob={h,c,t:Date.now()};S.blob=window.__exBlob;if(!canSync())throw new Error('not connected to the shared server yet');const d=cloudDoc(),sz=JSON.stringify(d).length;if(sz>50000)throw new Error('too much data to share ('+Math.round(sz/1000)+' KB). Delete some old items');await DB.doc('plans/'+uidOf()).set(d);S.pushed=j;sync.sent=Date.now();sync.err='';save()}catch(e){sync.err=String((e&&e.message)||e||'failed').slice(0,90);S.pushed=''}updStat()}
 async function pull(){if(!S.code||!S.hid)return;let ch=false;const docs=(typeof PLANS!=='undefined'&&PLANS)||[];
  for(const d of docs){const e=d&&d.ex;if(!e||e.h!==S.hid)continue;const u=d.picks&&d.picks.uid;if(!u||u===uidOf())continue;S.peers[u]=e.t;if((S.seen[u]||0)>=e.t)continue;
-  try{const its=await dec(e.c);for(const id in its){const a=its[id],b=S.items[id];if(S.only!==false&&!(a&&a.sp))continue;if(!b||(a.u||0)>(b.u||0)){S.items[id]=a;ch=true}}S.seen[u]=e.t;sync.got=Date.now();ch=true}catch(err){}}
+  try{const its=await dec(e.c);for(const id in its){const a=its[id],b=S.items[id];if(S.only!==false&&!(a&&a.sp))continue;if(!b||(a.u||0)>(b.u||0)||(b.x&&!b.sp&&a.sp&&!a.x)){S.items[id]=a;ch=true}}S.seen[u]=e.t;sync.got=Date.now();ch=true}catch(err){}}
  if(ch){save();if(!root.querySelector('input:focus')&&sh.hidden)render();push()}updStat()}
 window.__exPull=pull;window.__exSh=shItems;window.__exState=()=>S;
 async function start(code,name){S.code=fmtc(norm(code));S.name=name||S.name;const {h}=await K();S.hid=h;S.seen={};S.peers={};S.pushed='';save();await push(true);pull();render()}
