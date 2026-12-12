@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v95 · 12 Dec 2026';
+ const V='v96 · 12 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2174,6 +2174,7 @@ body,body[data-t]{--pw:1120px!important}
 .seg2 button{border:0;background:transparent;padding:9px 16px;border-radius:99px;font:700 14px system-ui;color:#7a5a22;cursor:pointer}
 .seg2 button.on{background:var(--deep);color:#fff;box-shadow:0 6px 14px -8px rgba(8,47,56,.7)}
 .spw{display:grid;gap:12px;max-width:640px;margin:0 auto}
+@media(min-width:900px){main{max-width:1000px}.spw{max-width:920px}}
 .sppriv{display:flex;gap:12px;align-items:flex-start;background:#e8f3ec;border:1px solid #bfdcc9;color:#1f5a3c;border-radius:16px;padding:12px 14px}
 .sppriv svg{flex:none;margin-top:2px}.sppriv b{display:block}.sppriv span{font-size:.88rem;line-height:1.4}
 .sptot{text-align:center}.sptot small{color:var(--mut)}
@@ -2215,7 +2216,7 @@ body,body[data-t]{--pw:1120px!important}
 input.bad{border-color:#c33!important}
 body.spopen{overflow:hidden}
 .spbk{display:grid;gap:2px;margin-top:6px;text-align:left}
-.spsub{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 30px;font-size:.88rem;color:var(--mut)}.spsub u.cic{font-size:1.05rem;width:1.4rem;text-align:center}.spsub span{flex:1}.spsub em{font-style:normal;text-align:right}.spsub em .spsg{display:block;font-size:.75rem;text-align:right}
+.spsub{display:flex;align-items:center;gap:8px;padding:3px 58px 3px 30px;font-size:.88rem;color:var(--mut)}.spsub u.cic{font-size:1.05rem;width:1.4rem;text-align:center}.spsub span{flex:1}.spsub em{font-style:normal;text-align:right}.spsub em .spsg{display:block;font-size:.75rem;text-align:right}
 .spr{display:flex;align-items:center;gap:8px;width:100%;background:transparent!important;border:0;border-radius:10px;padding:9px 10px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:none!important;transform:none!important}
 .spr span{flex:1;text-align:left}.spsg{display:block;font:500 12px system-ui;color:#6b7b80;font-style:normal;text-align:right}.spr em{font-style:normal;font-weight:600;min-width:128px;text-align:right;display:block}.spr small{color:var(--mut);width:42px;text-align:right;flex:none}.spr>span:first-of-type{line-height:1.2}.spr em .spsg{text-align:right;flex:none}
 .spr.on{background:#e6efe9!important}.spr u{width:9px;height:9px;border-radius:50%;display:inline-block;text-decoration:none;flex:none}
