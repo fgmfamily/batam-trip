@@ -1161,7 +1161,7 @@ addEventListener('load',()=>setTimeout(chk,2500));document.addEventListener('vis
 <script>
 /* ---- version stamp + safety net for the top banner ---- */
 (function(){
- const V='v86 · 11 Dec 2026';
+ const V='v87 · 12 Dec 2026';
  const f=document.createElement('div');f.id='verStamp';f.className='noprint';f.style.cssText='text-align:center;font-size:12px;color:#5b7079;padding:18px 0 90px';f.textContent='App version '+V;document.body.appendChild(f);
  setTimeout(()=>{const n=document.getElementById('nowBar');if(n&&!n.querySelector('.wx')){const t=z=>new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});n.innerHTML='<div style="background:#0a6577;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700">'+new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Singapore',weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Batam '+t('Asia/Jakarta')+' · Singapore '+t('Asia/Singapore')+'<div style="font-weight:400;font-size:12px;margin-top:3px">Weather is loading. Refresh the page if it does not appear.</div></div>'}},4000);
 })();
@@ -2326,7 +2326,8 @@ const rate=()=>(typeof FX!=='undefined'&&FX.rate)||12000;
 const idr=n=>'IDR '+Math.round(n).toLocaleString('en-US'),sgd=n=>'S$'+(n/rate()).toFixed(2);
 const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const dl=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}catch(e){return d}};
-const live=()=>Object.values(S.items).filter(x=>!x.x);
+const fixD=d=>{const m=/^(\d{4})-12-(0[89]|1[0-4])$/.exec(d||'');return m&&m[1]!=='2026'?'2026-12-'+m[2]:d};
+const live=()=>Object.values(S.items).filter(x=>{if(!x.x){const f=fixD(x.d);if(f!==x.d){x.d=f;x.u=Date.now()}}return !x.x});
 const IMG=id=>ls.get('expimg.'+id,'');
 const uidOf=()=>{try{return typeof UID!=='undefined'?UID:null}catch(e){return null}};
 const canSync=()=>{try{return !!(typeof DB!=='undefined'&&DB&&uidOf())}catch(e){return false}};
@@ -2343,7 +2344,7 @@ function render(){
  let h=`<div class="spw">${joinBanner()}<div class="sppriv">${lock}<div><b>${S.code?'Private to your household':'Private to this phone'}</b><span>Everything you add here is counted in your family's trip costs. ${S.code?'Only phones with your sharing link can see it.':'It is saved only on this phone.'}</span></div></div>
  <div class="card sptot"><small>${split?'Spent so far by '+esc(sfName)+' (your share only)':'Total spent so far'}</small><div class="spbig">${idr(tot)}</div><div class="spsub">${sgd(tot)} · ${mine.length} item${mine.length===1?'':'s'}${td?' · today '+idr(td):''}</div>${split&&allTot!==tot?'<div class="spsub">Whole bills, all families added together: '+idr(allTot)+' ('+sgd(allTot)+')</div>':''}
  ${tot?`<div class="spbar">${SPC.filter(c=>by[c[0]]>0).map(c=>`<i style="width:${by[c[0]]/tot*100}%;background:${c[2]}"></i>`).join('')}</div><div class="spbk"><button data-f="" class="spr ${flt?'':'on'}"><span>${split?'All (your family)':'All'}</span><em>${idr(tot)}<span class="spsg">${sgd(tot)}</span></em><small></small></button>${SPC.filter(c=>by[c[0]]>0).map(c=>`<button data-f="c:${c[0]}" class="spr ${flt==='c:'+c[0]?'on':''}"><u style="background:${c[2]}"></u><span>${c[1]}</span><em>${idr(by[c[0]])}<span class="spsg">${sgd(by[c[0]])}</span></em><small>${Math.round(by[c[0]]/tot*100)}%</small></button>`).join('')}${Object.keys(byF).filter(k=>k).length>1?'<div class="spbh">By family (share of all bills together)</div>'+Object.keys(byF).filter(k=>k).map(k=>`<button data-f="f:${k}" class="spr ${flt==='f:'+k?'on':''}"><span>${esc(fname(k)||'Not set')}</span><em>${idr(byF[k])}<span class="spsg">${sgd(byF[k])}</span></em><small>${Math.round(byF[k]/(allTot||1)*100)}%</small></button>`).join(''):''}</div>`:''}</div>
- <div class="spact"><button class="btn spadd" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Take photo<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label><label class="btn ghost spscan">Choose picture<input type="file" accept="image/*" id="spFile2" hidden></label></div>`;
+ <div class="spact"><button class="btn spadd" data-add="1">+ Add spending</button><label class="btn ghost spscan">${cam} Take photo<input type="file" accept="image/*" capture="environment" id="spFile" hidden></label><label class="btn ghost spscan">Choose picture<input type="file" accept="image/*" id="spFile2" multiple hidden></label></div>`;
  if(!all.length)h+=`<div class="card spempty"><b>Nothing added yet</b><span>Add what you spend, or scan a receipt for things you buy outside the resort.</span></div>`;
  else{const days={};shown.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
   {const up=all.filter(x=>x.sp&&!x.pd);if(up.length)h+=`<div class="spunp"><b>Shares not paid yet: ${idr(up.reduce((q,x)=>q+x.a,0))} (${sgd(up.reduce((q,x)=>q+x.a,0))})</b>${up.map(x=>'<br>'+esc(fname(x.f||S.fam))+' · '+esc((x.n||'').replace(/ \(share.*$/,''))+' · '+idr(x.a)+' ('+sgd(x.a)+')').join('')}</div>`}
@@ -2381,7 +2382,7 @@ function shares(a,fs,sm){const W=fs.map(f=>sm==='hd'?(HEAD[f]||1):1),T=W.reduce(
 function splitPrev(){const v=parseFloat(String(E.amt).replace(/,/g,''))||0,a=E.cur==='SGD'?Math.round(v*rate()):Math.round(v);if(!(a>0))return 'Enter the amount to see each family\'s share.';return shares(a,fsel(),E.sm).map(x=>esc(((FL().find(f=>f.id===x.f)||{}).name||x.f))+': <b>'+idr(x.v)+'</b>').join('<br>')}
 function drawSheet(){const ed=!!E.id;
  sh.innerHTML=`<div class="spbox" role="dialog"><div class="hrow"><h3>${ed?'Edit spending':E.scan!==''&&E.img?'Receipt':'Add spending'}</h3><button class="spx" data-x="1" aria-label="Close">×</button></div>
- ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}
+ ${E.img?`<img class="sprc" src="${E.img}" alt="Receipt">`:''}${E.scan?`<p class="spscn">${esc(E.scan)}</p>`:''}${E.img&&!ed?`<label class="btn ghost sm spmore">+ Add another receipt (same shop or same bill)<input type="file" accept="image/*" id="spFile3" multiple hidden></label>`:''}
  ${E.li&&E.li.length||E.img?`<div class="spli"><b>Items on receipt</b>${(E.li||[]).map((i,k)=>`<div class="spl"><input data-ln="${k}" value="${esc(i.n)}"><input data-la="${k}" inputmode="decimal" value="${esc(i.a)}"><button data-lx="${k}" aria-label="Remove line">×</button></div>`).join('')}<div class="splt">${E.li&&E.li.length?'Lines add up to <b>'+(Math.round(E.li.reduce((q,i)=>q+(+i.a||0),0)*100)/100).toLocaleString('en-US')+'</b>'+(E.rt?' · total read: <b>'+E.rt.toLocaleString('en-US')+'</b>':''):'No lines yet'}</div><button class="lnk" data-ladd="1">+ Add a line</button>${E.li&&E.li.length?'<button class="lnk" data-lsum="1">Total = sum of lines</button>':''}</div>`:''}
  ${E.raw?`<details class="spraw"><summary>What the phone read (fix it, then read again)</summary><textarea id="spRaw" rows="8">${esc(E.raw)}</textarea><button class="btn ghost sm" data-reread="1">Read lines again</button></details>`:''}
  <div class="spamt"><input id="spA" inputmode="decimal" placeholder="Amount" value="${esc(E.amt)}"><div class="spcur"><button data-cur="IDR" class="${E.cur==='IDR'?'on':''}">IDR</button><button data-cur="SGD" class="${E.cur==='SGD'?'on':''}">S$</button></div></div>
@@ -2404,7 +2405,7 @@ sh.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target==
  if(t.dataset.del){if(E.id){S.items[E.id]={id:E.id,u:Date.now(),x:1,a:0,c:'oth',d:E.d};ls.del?ls.del('expimg.'+E.id):ls.set('expimg.'+E.id,'');save();push();render()}closeSheet();return}
  if(t.dataset.save){rd();if(FL().length&&!E.f&&!fsel().length){E.msg='Pick one.';drawSheet();return}const v=parseFloat(String(document.getElementById('spA').value).replace(/,/g,''));if(!(v>0)||(E.cur!=='SGD'&&v<1)){document.getElementById('spA').focus();document.getElementById('spA').classList.add('bad');return}
   const id=E.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cur=E.cur,a=cur==='SGD'?Math.round(v*rate()):Math.round(v);
-  const it={id,u:Date.now(),d:document.getElementById('spD').value||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};if(!S.fam)S.fam=E.f||fsel()[0]||'';const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
+  const it={id,u:Date.now(),d:fixD(document.getElementById('spD').value)||today(),a,c:E.c,n:document.getElementById('spN').value.trim(),cur,oa:v,by:S.name||'',f:(E.id?E.f:fsel()[0])||E.f||S.fam||'',s:E.img?'r':'m'};if(!S.fam)S.fam=E.f||fsel()[0]||'';const lis=(E.li||[]).filter(i=>i.n&&i.a!==0);if(lis.length)it.li=lis;
   if(!E.id&&fsel().length>1){const fs=fsel(),sh2=shares(a,fs,E.sm),nm=it.n||'Receipt';sh2.forEach((x,k)=>{const q=Object.assign({},it);q.id=k?id+'-'+x.f:id;q.f=x.f;q.a=x.v;q.oa=cur==='SGD'?Math.round(v*x.v/a*100)/100:x.v;q.n=nm+' (share '+(k+1)+' of '+fs.length+')';q.sp=id;if(k)delete q.li;S.items[q.id]=q});if(E.img)ls.set('expimg.'+id,E.img);}else{S.items[id]=it;if(E.img&&!E.id)ls.set('expimg.'+id,E.img)}save();push();closeSheet();render();if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}}});
 /* ---------- receipts ---------- */
 function parse(text){const t=String(text||'').replace(/\r/g,''),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -2477,10 +2478,16 @@ function fromCloud(r){const it=[];(r.items||[]).forEach(i=>{const a=num(i.amount
  return{items:it,amt:tot||it.reduce((q,i)=>q+i.a,0),subv:num(r.subtotal),allv:[tot,num(r.subtotal),sv,tx,dc].filter(Boolean).concat(it.map(i=>i.a)),cur,merchant:String(r.merchant||'').trim(),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:'',cloud:1}}
 async function cloudScan(file,small){if(!window.__tripFn)throw new Error('no cloud');const im=await shrink(file,1600,.82);const j=await window.__tripFn('scan-receipt',{image:im.url});if(!j||!j.receipt)throw new Error('empty');return fromCloud(j.receipt)}
 let scanning=0;
+async function addMore(files){
+ if(scanning||!E)return;scanning=1;const tm=setTimeout(()=>{scanning=0},300000);let n=E.nrc||1,bad=0;
+ try{for(const f of files){if(!E)break;rd();E.scan='Reading receipt '+(n+1)+' with AI (about 10 seconds)…';drawSheet();
+   try{const p=await cloudScan(f);if(!p.items.length)throw new Error('none');if(p.cur&&E.cur&&p.cur!==E.cur){bad++;continue}n++;E.nrc=n;E.li=(E.li||[]).concat(p.items.map(i=>({n:i.n,a:i.a})));E.rt=(E.rt||0)+(p.amt||0);if(p.date&&!E.dset){E.d=E.d||fixD(p.date)}if(p.merchant&&!E.n)E.n=p.merchant}catch(e){bad++}}
+  if(E){const sm=Math.round(E.li.reduce((q,i)=>q+(+i.a||0),0)*100)/100;E.amt=String(sm);const ok=E.rt&&Math.abs(sm-E.rt)<.02;E.scan=n+' receipts added together, '+E.li.length+' lines. '+(ok?'They add up to the receipts\' totals.':'Check every line: the lines do not match the totals read.')+(bad?' '+bad+' picture(s) could not be read or used a different currency: add those lines yourself.':'')+' Read by AI: still check against the paper.';drawSheet()}
+ }finally{scanning=0;clearTimeout(tm)}}
 async function scan(file){
  if(scanning)return;scanning=1;const tm=setTimeout(()=>{scanning=0},240000);
  try{const small=await shrink(file,700,.6);openSheet({img:small.url,scan:'Reading the receipt with AI (about 10 seconds)…'});
-  try{const p=await cloudScan(file,small);if(!E){scanning=0;clearTimeout(tm);return}if(p.items.length){applyP(p);if(p.date)E.d=p.date;E.scan=(E.scan||'').replace(/lines found and they add up to the total\./,'lines read by AI and they add up to the total.')+' Read by AI: still check each line against the paper.';drawSheet();scanning=0;clearTimeout(tm);return}}catch(e){console.log('CLOUDERR '+(e&&e.message));if(E){E.scan='AI reader not available, reading on this phone instead…';drawSheet()}}
+  try{const p=await cloudScan(file,small);if(!E){scanning=0;clearTimeout(tm);return}if(p.items.length){applyP(p);if(p.date)E.d=fixD(p.date);E.scan=(E.scan||'').replace(/lines found and they add up to the total\./,'lines read by AI and they add up to the total.')+' Read by AI: still check each line against the paper.';drawSheet();scanning=0;clearTimeout(tm);return}}catch(e){console.log('CLOUDERR '+(e&&e.message));if(E){E.scan='AI reader not available, reading on this phone instead…';drawSheet()}}
 
   const big=await shrink(file,2400,.9,1300);const cv=prep(big.canvas);
   let pass=0;const show=m=>{if(E&&m.status==='recognizing text'){const p=document.querySelector('.spscn');if(p)p.textContent='Reading the receipt, step '+pass+'… '+Math.round(m.progress*100)+'%. Please keep this page open.'}};
@@ -2525,7 +2532,7 @@ root.addEventListener('click',async e=>{const t=e.target.closest('button,label')
  if(t.id==='spSync'){t.textContent='Syncing…';await push(true);await pull();t.textContent='Sync now';updStat();return}
  if(t.id==='spStop'){S.blob=null;S.code='';S.hid='';S.seen={};S.peers={};S.pushed='';window.__exBlob=null;save();try{if(canSync())await DB.doc('plans/'+uidOf()).set(cloudDoc())}catch(_){}render();return}
 });
-root.addEventListener('change',e=>{if((e.target.id==='spFile'||e.target.id==='spFile2')&&e.target.files[0]){scan(e.target.files[0]);e.target.value=''}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
+root.addEventListener('change',e=>{if((e.target.id==='spFile'||e.target.id==='spFile2')&&e.target.files[0]){const fl=[...e.target.files];e.target.value='';scan(fl[0]).then(()=>{if(fl.length>1)addMore(fl.slice(1))})}if(e.target.id==='spFile3'&&e.target.files[0]){const fl=[...e.target.files];e.target.value='';addMore(fl)}if(e.target.id==='spName'){S.name=e.target.value.trim();save()}});
 window.__spTotal=()=>live().reduce((s,x)=>s+x.a,0);
 render();setTimeout(refresh,400);
 window.__exBlob=S.blob||null;
